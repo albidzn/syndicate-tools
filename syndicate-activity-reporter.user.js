@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.67.3
+// @version      2.67.4
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,11 +23,14 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.3";
+  var VERSION = "2.67.4";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.67.4": [
+      "Police bonus card icons: 💵 cash, 🧠 XP, 🏆 honor. With a member note."
+    ],
     "2.67.3": [
-      "Police bonus card: shows its own icon (💰 cash, ⭐ XP, 🏆 honor) instead of the game's bonus picture, which came out squashed in a white box."
+      "Police bonus card: shows its own icon instead of the game's bonus picture, which came out squashed in a white box."
     ],
     "2.67.2": [
       "Police bonus card is on in the member panel too, with a member note."
@@ -4007,6 +4010,7 @@ function reporter() {
   // only versions that changed the member panel have a note here. img: a picture in the repo's notes folder.
   // s.panelNote = the newest note posted from this PC. The first time, only the newest note goes out; after that, every newer one.
   var MEMBER_NOTES = {
+    "2.67.4": { text: "• 🚓 **Police bonus card** fix: the picture on the card came out squashed. It now shows a clear icon for each bonus: 💵 cash, 🧠 XP, 🏆 honor.", img: "notes/2.67.4.png" },
     "2.67.2": { text: "• 🚓 **Police bonus card**: when a won police or SWAT fight gives you the game's bonus (like **+25% mission cash** for an hour), a small gold card shows it with a **live countdown** on every game page. Drag it where you like, × hides it until that bonus ends. The matching column on the Missions tab gets a +25% tag too.", img: "notes/2.67.2.png" },
     "2.65.2": { text: "• 🏴 **Family card**, for Counselors: a new **With gear** box. Press 🔍 Check and it loads everyone in both families with their real gear (about a second each) and plays the war out, then shows our win chance and how many we'd lose.", img: "notes/2.65.2.png" },
     "2.64.1": { text: "• 🏴 **Family card**: open another family's page and a strip shows our **war chance** against them, their strength and levels next to ours, whether they can be **attacked right now** (or when they're free) and our past wars with them. Just information, nothing gets declared.", img: "notes/2.64.1.png" },
@@ -4568,7 +4572,7 @@ function reporter() {
   // Looked for there (and, in case it moves, in the player data). boostSeen remembers the longest time left seen, for the bar.
   // Shown as its own small card (bcardTick, below) and as a tag on the Missions table's matching column.
   // Not to be mixed up with boostHtml (the family's 7-day boosts).
-  var BOOST_NAMES = { xp: ["mission XP", "⭐", "XP", "on missions"], cash: ["mission cash", "💰", "CASH", "on missions"], honor: ["duel honor", "🏆", "HONOR", "in duels"] }, boostSeen = {};
+  var BOOST_NAMES = { xp: ["mission XP", "🧠", "XP", "on missions"], cash: ["mission cash", "💵", "CASH", "on missions"], honor: ["duel honor", "🏆", "HONOR", "in duels"] }, boostSeen = {};
   function boostKindOf(k) { return /xp/i.test(k) ? "xp" : /cash/i.test(k) ? "cash" : /honou?r/i.test(k) ? "honor" : ""; }
   function activeBoost() {
     if (!client) { return null; }

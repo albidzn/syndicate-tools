@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Family Panel
 // @namespace    syndicate-tools-member
-// @version      2.67.3
+// @version      2.67.4
 // @description  Your own panel beside Mafia Reborn: best missions, gang war, timers, what you gained today, your activity points and your damage.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -21,7 +21,7 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.3";
+  var VERSION = "2.67.4";
   var MEMBER = true;
   var KEY = ("syn-member");
   var ID = "syn-activity-panel";
@@ -1185,7 +1185,7 @@ function reporter() {
     if (chip) { chip.textContent = run.left ? clockText(run.left) : "ready"; }
   }
   setInterval(updateMissionBar, 1000);
-  var BOOST_NAMES = { xp: ["mission XP", "⭐", "XP", "on missions"], cash: ["mission cash", "💰", "CASH", "on missions"], honor: ["duel honor", "🏆", "HONOR", "in duels"] }, boostSeen = {};
+  var BOOST_NAMES = { xp: ["mission XP", "🧠", "XP", "on missions"], cash: ["mission cash", "💵", "CASH", "on missions"], honor: ["duel honor", "🏆", "HONOR", "in duels"] }, boostSeen = {};
   function boostKindOf(k) { return /xp/i.test(k) ? "xp" : /cash/i.test(k) ? "cash" : /honou?r/i.test(k) ? "honor" : ""; }
   function activeBoost() {
     if (!client) { return null; }
