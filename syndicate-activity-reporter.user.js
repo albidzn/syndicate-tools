@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.69.0
+// @version      2.69.1
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.69.0";
+  var VERSION = "2.69.1";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.69.1": [
+      "Duel timer bar now drains over the full 10 minute attack cooldown, so 7 minutes left shows as a bar 70% full (leader panel only)."
+    ],
     "2.69.0": [
       "Duel timer (leader panel only, to test first): under the mission timer, a bar counts down to your next free duel attack, on every tab. It remembers the time after you leave the duel page."
     ],
@@ -4605,7 +4608,9 @@ function reporter() {
     var left = duelBarLeft(d);
     return "<a class='mrun dbar" + (left ? "" : " ready") + "' href='" + DUELS + "' title='Open duels'><i class='mfill dfill' style='width:" + duelBarPct(d, left) + "%'></i><span class='mtxt'>⚔️ Free duel attack</span><b class='mleft dleft'>" + duelBarText(d, left) + "</b></a>";
   }
-  function duelBarPct(d, left) { return left && d.total > 0 ? Math.max(0, Math.min(100, left * 1000 / d.total * 100)).toFixed(1) : 100; }
+  // The bar drains over the game's 10 minute attack cooldown (longer if a longer wait was seen).
+  var DUEL_COOLDOWN = 10 * 60000;
+  function duelBarPct(d, left) { return left ? Math.max(0, Math.min(100, left * 1000 / Math.max(DUEL_COOLDOWN, d.total || 0) * 100)).toFixed(1) : 100; }
   function duelBarText(d, left) { return left ? clockText(left) + " · " + clock(d.at) : "ready"; }
   function updateDuelBar() {
     if (!box || MEMBER) { return; }
