@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.70.0
+// @version      2.70.1
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.70.0";
+  var VERSION = "2.70.1";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.70.1": [
+      "Player card check again button is now in the member panel too, with a note to the family."
+    ],
     "2.70.0": [
       "Player card: a small 🔄 next to the × works out the win chance again, with their and your gear loaded fresh (leader panel only, to test first)."
     ],
@@ -4043,6 +4046,7 @@ function reporter() {
   // only versions that changed the member panel have a note here. img: a picture in the repo's notes folder.
   // s.panelNote = the newest note posted from this PC. The first time, only the newest note goes out; after that, every newer one.
   var MEMBER_NOTES = {
+    "2.70.1": { text: "• ⚔️ **Player card**: a small 🔄 next to the × works out your **win chance again**, loading them and your gear fresh. Handy after you change gear, eat food or they level up.", img: "notes/2.70.1.png" },
     "2.69.2": { text: "• ⚔️ **Duel timer**: under the mission timer, a bar counts down to your **next free duel attack** on every tab, so you don't have to switch pages to check. It turns green when it's ready, and a click opens duels. Visit the duel page once and it keeps counting from there. Thanks k1125 for the idea!", img: "notes/2.69.2.png" },
     "2.68.3": { text: "• 🛒 **Shop compare** fix: the box now only shows on items in the shops, not on your backpack, your combat items or other players' profiles.", img: "notes/2.68.3.png" },
     "2.68.2": { text: "• 🛒 **Shop compare** fix: with the panel docked on the right, the box under an item could slide under the panel and get cut off. It now stays next to the shop.", img: "notes/2.68.2.png" },
@@ -6157,7 +6161,7 @@ function reporter() {
     var s = load(), scan = s.duelScan, row = scan && scan.rows.filter(function (r) { return String(r.id) === id; })[0], foe = d.foe || {};
     var name = foe.login || foe.name || row && row.name || "this player", ours = last && members(last.fam).some(function (m) { return String(m.id) === id; });
     var h = "<div class='ph' data-pdrag><span>⚔️ You vs " + specIcon(foe.spec || row && row.spec) + esc(name) + (ours ? " <span title='In our family'>🎩</span>" : "") + "</span>"
-      + (!MEMBER && !d.busy ? "<button type='button' class='pa' data-pagain title='Check again: loads them and your gear fresh'>🔄</button>" : "") + "<button type='button' data-pclose title='Close for this player'>×</button></div>";
+      + (!d.busy ? "<button type='button' class='pa' data-pagain title='Check again: loads them and your gear fresh'>🔄</button>" : "") + "<button type='button' data-pclose title='Close for this player'>×</button></div>";
     if (d.busy) { return h + "<div class='mu'>Working out your win chance…</div>"; }
     if (d.error) { return h + "<div class='mu'>Couldn't work it out: " + esc(d.error) + ".</div>"; }
     var cls = d.win >= 70 ? "hi" : d.win >= 50 ? "md" : "lo", n = function (v) { return v.toLocaleString("en-US"); }, cell = function (label, body, tip) { return "<div class='pc'" + (tip ? " title='" + esc(tip) + "'" : "") + "><i>" + label + "</i>" + body + "</div>"; };
@@ -6259,8 +6263,8 @@ function reporter() {
       pcardEl = document.createElement("div"); pcardEl.id = "syn-pcard";
       pcardEl.addEventListener("click", function (e) {
         if (e.target.closest("[data-pclose]")) { pcardShut = pcardLastId; pcardShow(""); }
-        // Check again (leader panel first, since 2.70.0): forget this player's result and work it out fresh.
-        if (!MEMBER && e.target.closest("[data-pagain]") && pcardData[pcardLastId] && !pcardData[pcardLastId].busy) { delete pcardData[pcardLastId]; pcardTick(location.pathname.replace(/\/+$/, "")); }
+        // Check again (leader panel since 2.70.0, both editions since 2.70.1): forget this player's result and work it out fresh.
+        if (e.target.closest("[data-pagain]") && pcardData[pcardLastId] && !pcardData[pcardLastId].busy) { delete pcardData[pcardLastId]; pcardTick(location.pathname.replace(/\/+$/, "")); }
         if ((!MEMBER || warTabOk()) && e.target.closest("[data-fgear]") && pcardLastId.charAt(0) === "f") { runGear("fam", pcardLastId.slice(1)); }
       });
       pcardEl.addEventListener("mousedown", function (e) {
