@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.68.0
+// @version      2.68.1
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.68.0";
+  var VERSION = "2.68.1";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.68.1": [
+      "Shop compare is now in the member panel too, with a note to the family."
+    ],
     "2.68.0": [
       "Shop compare (leader panel only, to test first): hover an item in a shop and a small box under it says if it's better or worse for you than what you have in that slot, and by how much, rated with the game's own fight rules."
     ],
@@ -4022,6 +4025,7 @@ function reporter() {
   // only versions that changed the member panel have a note here. img: a picture in the repo's notes folder.
   // s.panelNote = the newest note posted from this PC. The first time, only the newest note goes out; after that, every newer one.
   var MEMBER_NOTES = {
+    "2.68.1": { text: "• 🛒 **Shop compare**: hover an item in a shop and a small box under it tells you if it's **better or worse** for you than what you wear in that slot, and by how much (for example **+1.3% stronger**). It counts everything the item changes, worked out with the game's own fight rules.", img: "notes/2.68.1.png" },
     "2.67.4": { text: "• 🚓 **Police bonus card** fix: the picture on the card came out squashed. It now shows a clear icon for each bonus: 💵 cash, 🧠 XP, 🏆 honor.", img: "notes/2.67.4.png" },
     "2.67.2": { text: "• 🚓 **Police bonus card**: when a won police or SWAT fight gives you the game's bonus (like **+25% mission cash** for an hour), a small gold card shows it with a **live countdown** on every game page. Drag it where you like, × hides it until that bonus ends. The matching column on the Missions tab gets a +25% tag too.", img: "notes/2.67.2.png" },
     "2.65.2": { text: "• 🏴 **Family card**, for Counselors: a new **With gear** box. Press 🔍 Check and it loads everyone in both families with their real gear (about a second each) and plays the war out, then shows our win chance and how many we'd lose.", img: "notes/2.65.2.png" },
@@ -4667,7 +4671,7 @@ function reporter() {
     bcardEl.classList.toggle("end", left < 5 * 60000);
   }
   setInterval(function () { try { bcardTick(); } catch (e) {} }, 1000);
-  // Item compare (leader panel, since 2.68.0): hovering an item the game compares with yours (shop offers: its card has
+  // Item compare (leader panel since 2.68.0, both editions since 2.68.1): hovering an item the game compares with yours (shop offers: its card has
   // showStatsDelta) adds a small verdict under the item, rated like the mission rewards (itemRating): you with the item in its
   // slot against you as you are now. Read-only, nothing is clicked. The item comes from the game's own props, so tier is exact.
   var ICMP_CSS = "#syn-icmp{position:fixed;z-index:2147483645;pointer-events:none;max-width:250px;padding:6px 9px;border-radius:8px;font:12px/1.35 system-ui,sans-serif;color:#e8e6df;"
@@ -4718,7 +4722,7 @@ function reporter() {
     icmpEl.style.left = Math.max(4, Math.min(innerWidth - w - 4, x)) + "px"; icmpEl.style.top = Math.max(4, Math.min(innerHeight - hh - 4, y)) + "px";
   }
   function icmpHide() { icmpItem = null; icmpAnchor = null; if (icmpEl) { icmpEl.remove(); } }
-  if (!MEMBER) {
+  (function () {
     document.addEventListener("mouseover", function (e) {
       var t = e.target;
       if (t === icmpLast || !t || !t.nodeType || t.nodeType !== 1 || t.closest("#" + ID)) { return; }
@@ -4734,7 +4738,7 @@ function reporter() {
       } catch (er) { icmpHide(); }
     }, true);
     window.addEventListener("scroll", icmpHide, true);
-  }
+  })();
   function clockText(sec) { return sec >= 3600 ? leftText(sec * 1000) : Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
   // Energy goes up by 1 every 13 minutes by the clock: at :00, :13, :26, :39 and :52 of each hour (UTC minutes, the same in most time zones).
   var ENERGY_STEP = 13, ENERGY_MAX = 100;

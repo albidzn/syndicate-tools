@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Family Panel
 // @namespace    syndicate-tools-member
-// @version      2.67.7
+// @version      2.68.1
 // @description  Your own panel beside Mafia Reborn: best missions, gang war, timers, what you gained today, your activity points and your damage.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -21,7 +21,7 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.7";
+  var VERSION = "2.68.1";
   var MEMBER = true;
   var KEY = ("syn-member");
   var ID = "syn-activity-panel";
@@ -1265,6 +1265,71 @@ function reporter() {
     bcardEl.classList.toggle("end", left < 5 * 60000);
   }
   setInterval(function () { try { bcardTick(); } catch (e) {} }, 1000);
+  var ICMP_CSS = "#syn-icmp{position:fixed;z-index:2147483645;pointer-events:none;max-width:250px;padding:6px 9px;border-radius:8px;font:12px/1.35 system-ui,sans-serif;color:#e8e6df;"
+    + "background:rgba(18,26,20,.96);border:1px solid #6b7a6e;box-shadow:0 6px 18px rgba(0,0,0,.5)}#syn-icmp b{display:block;font-size:13.5px}#syn-icmp small{display:block;opacity:.8}"
+    + "#syn-icmp.up{border-color:#4ade80}#syn-icmp.up b{color:#4ade80}#syn-icmp.down{border-color:#f87171}#syn-icmp.down b{color:#f87171}#syn-icmp.same b{color:#e5cf7a}";
+  var icmpEl = null, icmpItem = null, icmpAnchor = null, icmpLast = null;
+  function icmpItemAt(el) {
+    for (var f = el && fiberOf(el), n = 0; f && n < 40; f = f.return, n++) {
+      var p = f.memoizedProps;
+      if (p && p.showStatsDelta && p.item && typeof p.item === "object" && p.item.id) { return p.item; }
+    }
+    return null;
+  }
+  function icmpName(it) {
+    var d = itemKit && itemKit.table[it.id], t = MQ_TIERS[it.tier];
+    return (d && d.name || mqNice(it.id)) + (t && it.tier !== "cash" ? " (" + t[0] + ")" : "");
+  }
+  function icmpHtml(item) {
+    if (!itemKit) { return itemKitError ? null : ["", "<b>Checking against your gear…</b>"]; }
+    var r = itemRating(item), me = duelMe(), def = itemKit.table[item.id] || {};
+    if (!r || r.error || !me) { return null; }
+    var cur = def.type === "equipment" ? me.equipment && me.equipment[def.kind] : def.type === "weapon" ? itemKit.fight.weaponOf(me) : null;
+    var g = r.gain, pct = g != null ? +(Math.abs(g) * 100).toFixed(1) + "%" : "", days = r.days ? " for " + r.days + " day" + (r.days === 1 ? "" : "s") : "", cls, top, sub;
+    if (g == null) { return ["", "<b>Not used in fights</b><small>Not rated.</small>"]; }
+    if (r.unused) { cls = "down"; top = "▼ Your weapon stays better"; }
+    else if (g >= ITEM_RATE_MIN) { cls = "up"; top = "▲ Better: +" + pct + " stronger" + days; }
+    else if (g <= -ITEM_RATE_MIN) { cls = "down"; top = "▼ Worse: −" + pct + " weaker"; }
+    else { cls = "same"; top = "≈ About the same"; }
+    if (def.type === "food") { sub = "If you ate it now, on top of your food."; }
+    else if (def.type === "equipment") { sub = cur ? "Than your " + icmpName(cur) : "Your " + (r.slot || "slot") + " is empty."; }
+    else if (def.type === "weapon") { sub = cur ? "Than your " + icmpName(cur) : "You have no weapon yet."; }
+    else { sub = "Added to your fight items."; }
+    return [cls, "<b>" + esc(top) + "</b><small>" + esc(sub) + "</small>"];
+  }
+  function icmpShow() {
+    if (!icmpItem || !icmpAnchor || !document.body.contains(icmpAnchor)) { icmpHide(); return; }
+    var h = icmpHtml(icmpItem);
+    if (!h) { icmpHide(); return; }
+    if (!icmpEl) {
+      if (!document.getElementById("syn-icmp-css")) { var st = document.createElement("style"); st.id = "syn-icmp-css"; st.textContent = ICMP_CSS; document.head.appendChild(st); }
+      icmpEl = document.createElement("div"); icmpEl.id = "syn-icmp";
+    }
+    if (!document.body.contains(icmpEl)) { document.body.appendChild(icmpEl); }
+    icmpEl.className = h[0]; icmpEl.innerHTML = h[1];
+    // Under the item (the game's own card opens above it); to the right if there's no room below.
+    var r = icmpAnchor.getBoundingClientRect(), w = icmpEl.offsetWidth, hh = icmpEl.offsetHeight, x = r.left + r.width / 2 - w / 2, y = r.bottom + 6;
+    if (y + hh > innerHeight - 4) { x = r.right + 6; y = r.top + r.height / 2 - hh / 2; if (x + w > innerWidth - 4) { x = r.left - w - 6; } }
+    icmpEl.style.left = Math.max(4, Math.min(innerWidth - w - 4, x)) + "px"; icmpEl.style.top = Math.max(4, Math.min(innerHeight - hh - 4, y)) + "px";
+  }
+  function icmpHide() { icmpItem = null; icmpAnchor = null; if (icmpEl) { icmpEl.remove(); } }
+  (function () {
+    document.addEventListener("mouseover", function (e) {
+      var t = e.target;
+      if (t === icmpLast || !t || !t.nodeType || t.nodeType !== 1 || t.closest("#" + ID)) { return; }
+      icmpLast = t;
+      try {
+        var it = client && /^\/game(\/|$)/.test(location.pathname) ? icmpItemAt(t) : null;
+        if (!it) { icmpHide(); return; }
+        var a = t.closest(".grabbable") || t;
+        if (it === icmpItem && a === icmpAnchor) { return; }
+        icmpItem = it; icmpAnchor = a;
+        if (!itemKit && !itemKitError && !itemKitLoading) { itemKitLoading = true; itemTools().then(function () { itemKitLoading = false; icmpShow(); }, function (er) { itemKitLoading = false; itemKitError = String(er && er.message || er); icmpHide(); }); }
+        icmpShow();
+      } catch (er) { icmpHide(); }
+    }, true);
+    window.addEventListener("scroll", icmpHide, true);
+  })();
   function clockText(sec) { return sec >= 3600 ? leftText(sec * 1000) : Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
   // Energy goes up by 1 every 13 minutes by the clock: at :00, :13, :26, :39 and :52 of each hour (UTC minutes, the same in most time zones).
   var ENERGY_STEP = 13;
