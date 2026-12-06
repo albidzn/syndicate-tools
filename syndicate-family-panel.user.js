@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Family Panel
 // @namespace    syndicate-tools-member
-// @version      2.67.4
+// @version      2.67.7
 // @description  Your own panel beside Mafia Reborn: best missions, gang war, timers, what you gained today, your activity points and your damage.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -21,7 +21,7 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.4";
+  var VERSION = "2.67.7";
   var MEMBER = true;
   var KEY = ("syn-member");
   var ID = "syn-activity-panel";
@@ -1451,14 +1451,14 @@ function reporter() {
   function policeShareTick() {
     if (policeBusy || !ACCT || !window.fetch) { return; }
     var s = load(), sh = s.policeShare || {}, pd = s.police, now = Date.now(), acct = ACCT;
-    if (!sh.off && pd && pd.checks && pd.checks.length && (now - (sh.sentAt || 0) > POLICE_SEND_EVERY || !MEMBER && !sh.fxSent) && now > (sh.tryAt || 0) && window.crypto && crypto.subtle) {
+    if (!sh.off && pd && pd.checks && pd.checks.length && (now - (sh.sentAt || 0) > POLICE_SEND_EVERY || !MEMBER && !sh.fxSent2) && (now > (sh.tryAt || 0) || !MEMBER && !sh.fxSent2) && window.crypto && crypto.subtle) {
       policeBusy = true;
       policeShareSet(s, function (x) { x.tryAt = now + POLICE_RETRY; });
       var c = policeCounts(pd);
       crypto.subtle.digest("SHA-256", new TextEncoder().encode("syn-police:" + acct)).then(function (h) {
         var a = Array.prototype.map.call(new Uint8Array(h).slice(0, 8), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
         // text/plain keeps it a simple request (no preflight), which the sheet's web app accepts.
-        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify(({ a: a, since: pd.since || now, k: c.k, xp: c.xp })) });
+        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify({ a: a, since: pd.since || now, k: c.k, xp: c.xp, fx: c.fx }) });
       }).then(function (r) { return r.json(); }).then(function (r) {
         if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0;  }); }
       }).catch(function () {}).then(function () { policeBusy = false; });

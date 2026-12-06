@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.67.6
+// @version      2.67.7
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.6";
+  var VERSION = "2.67.7";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.67.7": [
+      "Police sheet: the member panel now also sends what its police and SWAT fights gave (XP, cash, honor boosts), with its normal daily send. Nothing changes in the member panel itself."
+    ],
     "2.67.6": [
       "Police sheet: sends your police and SWAT rewards once more right away. The first send reached the old sheet script, which dropped them. Leader panel only."
     ],
@@ -4854,7 +4857,7 @@ function reporter() {
       crypto.subtle.digest("SHA-256", new TextEncoder().encode("syn-police:" + acct)).then(function (h) {
         var a = Array.prototype.map.call(new Uint8Array(h).slice(0, 8), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
         // text/plain keeps it a simple request (no preflight), which the sheet's web app accepts.
-        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify(MEMBER ? { a: a, since: pd.since || now, k: c.k, xp: c.xp } : { a: a, since: pd.since || now, k: c.k, xp: c.xp, fx: c.fx }) });
+        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify({ a: a, since: pd.since || now, k: c.k, xp: c.xp, fx: c.fx }) });
       }).then(function (r) { return r.json(); }).then(function (r) {
         if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0; if (!MEMBER) { x.fxSent2 = 1; } }); }
       }).catch(function () {}).then(function () { policeBusy = false; });
