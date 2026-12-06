@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.68.2
+// @version      2.68.3
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.68.2";
+  var VERSION = "2.68.3";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.68.3": [
+      "Shop compare only shows on shop items now, not in your backpack, combat items or on profiles."
+    ],
     "2.68.2": [
       "Shop compare: the box no longer slides under the panel when the panel is docked on the right."
     ],
@@ -4028,6 +4031,7 @@ function reporter() {
   // only versions that changed the member panel have a note here. img: a picture in the repo's notes folder.
   // s.panelNote = the newest note posted from this PC. The first time, only the newest note goes out; after that, every newer one.
   var MEMBER_NOTES = {
+    "2.68.3": { text: "• 🛒 **Shop compare** fix: the box now only shows on items in the shops, not on your backpack, your combat items or other players' profiles.", img: "notes/2.68.3.png" },
     "2.68.2": { text: "• 🛒 **Shop compare** fix: with the panel docked on the right, the box under an item could slide under the panel and get cut off. It now stays next to the shop.", img: "notes/2.68.2.png" },
     "2.68.1": { text: "• 🛒 **Shop compare**: hover an item in a shop and a small box under it tells you if it's **better or worse** for you than what you wear in that slot, and by how much (for example **+1.3% stronger**). It counts everything the item changes, worked out with the game's own fight rules.", img: "notes/2.68.1.png" },
     "2.67.4": { text: "• 🚓 **Police bonus card** fix: the picture on the card came out squashed. It now shows a clear icon for each bonus: 💵 cash, 🧠 XP, 🏆 honor.", img: "notes/2.67.4.png" },
@@ -4682,10 +4686,15 @@ function reporter() {
     + "background:rgba(18,26,20,.96);border:1px solid #6b7a6e;box-shadow:0 6px 18px rgba(0,0,0,.5)}#syn-icmp b{display:block;font-size:13.5px}#syn-icmp small{display:block;opacity:.8}"
     + "#syn-icmp.up{border-color:#4ade80}#syn-icmp.up b{color:#4ade80}#syn-icmp.down{border-color:#f87171}#syn-icmp.down b{color:#f87171}#syn-icmp.same b{color:#e5cf7a}";
   var icmpEl = null, icmpItem = null, icmpAnchor = null, icmpLast = null;
+  // Shop offers only: the item card (showStatsDelta) has to sit inside a shop offer tile, which the game builds with the shop's
+  // tab, the offer's index and its price. Backpack, combat grid and profiles use the same card but no offer tile.
   function icmpItemAt(el) {
-    for (var f = el && fiberOf(el), n = 0; f && n < 40; f = f.return, n++) {
+    var it = null;
+    for (var f = el && fiberOf(el), n = 0; f && n < 60; f = f.return, n++) {
       var p = f.memoizedProps;
-      if (p && p.showStatsDelta && p.item && typeof p.item === "object" && p.item.id) { return p.item; }
+      if (!p) { continue; }
+      if (!it && p.showStatsDelta && p.item && typeof p.item === "object" && p.item.id) { it = p.item; continue; }
+      if (it && p.item === it && typeof p.tab === "string" && "price" in p && "index" in p) { return it; }
     }
     return null;
   }

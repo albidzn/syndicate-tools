@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Family Panel
 // @namespace    syndicate-tools-member
-// @version      2.68.2
+// @version      2.68.3
 // @description  Your own panel beside Mafia Reborn: best missions, gang war, timers, what you gained today, your activity points and your damage.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -21,7 +21,7 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.68.2";
+  var VERSION = "2.68.3";
   var MEMBER = true;
   var KEY = ("syn-member");
   var ID = "syn-activity-panel";
@@ -1269,10 +1269,15 @@ function reporter() {
     + "background:rgba(18,26,20,.96);border:1px solid #6b7a6e;box-shadow:0 6px 18px rgba(0,0,0,.5)}#syn-icmp b{display:block;font-size:13.5px}#syn-icmp small{display:block;opacity:.8}"
     + "#syn-icmp.up{border-color:#4ade80}#syn-icmp.up b{color:#4ade80}#syn-icmp.down{border-color:#f87171}#syn-icmp.down b{color:#f87171}#syn-icmp.same b{color:#e5cf7a}";
   var icmpEl = null, icmpItem = null, icmpAnchor = null, icmpLast = null;
+  // Shop offers only: the item card (showStatsDelta) has to sit inside a shop offer tile, which the game builds with the shop's
+  // tab, the offer's index and its price. Backpack, combat grid and profiles use the same card but no offer tile.
   function icmpItemAt(el) {
-    for (var f = el && fiberOf(el), n = 0; f && n < 40; f = f.return, n++) {
+    var it = null;
+    for (var f = el && fiberOf(el), n = 0; f && n < 60; f = f.return, n++) {
       var p = f.memoizedProps;
-      if (p && p.showStatsDelta && p.item && typeof p.item === "object" && p.item.id) { return p.item; }
+      if (!p) { continue; }
+      if (!it && p.showStatsDelta && p.item && typeof p.item === "object" && p.item.id) { it = p.item; continue; }
+      if (it && p.item === it && typeof p.tab === "string" && "price" in p && "index" in p) { return it; }
     }
     return null;
   }
