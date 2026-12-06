@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.68.3
+// @version      2.69.0
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.68.3";
+  var VERSION = "2.69.0";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.69.0": [
+      "Duel timer (leader panel only, to test first): under the mission timer, a bar counts down to your next free duel attack, on every tab. It remembers the time after you leave the duel page."
+    ],
     "2.68.3": [
       "Shop compare only shows on shop items now, not in your backpack, combat items or on profiles."
     ],
@@ -501,7 +504,7 @@ function reporter() {
   // Until the game says who is logged in, per-account fields read as empty and aren't written.
   var ACCT = null, ACCT_NAME = "";
   var SHARED = { volume: 1, min: 1, pos: 1, fx: 1, fxVol: 1, acctSplit: 1, xmasSnow: 1, xmasCard: 1, policeOpen: 1, policeHide: 1 };
-  var PERSONAL = { police: 1, cityTimers: 1, fightCheck: 1, duelScan: 1, gangScan: 1, duelLog: 1, duelKeys: 1, duelSeenIds: 1, duelDefended: 1, duelAttacks: 1, duelAdvice: 1, policeShare: 1 };
+  var PERSONAL = { police: 1, cityTimers: 1, fightCheck: 1, duelScan: 1, gangScan: 1, duelLog: 1, duelKeys: 1, duelSeenIds: 1, duelDefended: 1, duelAttacks: 1, duelAdvice: 1, policeShare: 1, duelNext: 1 };
   function perAcct(k) { return MEMBER ? !SHARED[k] : !!PERSONAL[k]; }
   function readKey(k) { try { var v = JSON.parse(localStorage.getItem(k) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
   function writeKey(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -4232,7 +4235,7 @@ function reporter() {
     + "#ID button.icon{padding:4px 7px;font-size:13px;line-height:1}#ID button.vol{font-size:12px;white-space:nowrap}"
     + "#ID .volrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}#ID .volrow input{flex:1;margin:0;padding:0;border:0;background:none;accent-color:var(--accent);cursor:pointer}#ID .volrow .vv{min-width:34px;text-align:right;color:var(--fg)}"
     + "#ID button.tag.away{border:0;font:400 10px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:0 6px;border-radius:9px;cursor:pointer;background:rgba(124,196,255,.14);color:#9fd2ff}#ID table.mem td.tg{position:relative}#ID button.awaybtn{position:absolute;left:-16px;top:50%;transform:translateY(-50%);border:0;background:none;padding:0 2px;font-size:11px;line-height:1;cursor:pointer;opacity:0}#ID tr:hover .awaybtn{opacity:.55}#ID .awaybtn:hover{opacity:1}"
-    + "#ID .msrow{display:flex;align-items:center;gap:6px;margin:8px 0 2px}#ID input.msearch{flex:1;min-width:0;width:auto;margin:0;font-family:inherit}#ID .seg.area button{padding:5px 9px;letter-spacing:.02em;white-space:nowrap}#ID .pick{font:normal 28px/1.1 Impact,'Arial Narrow',sans-serif;color:var(--accent);margin:2px 0 4px}#ID .mqhead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}#ID .lead{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .lead b.x{color:var(--up)}#ID .lead b.c{color:#93d36d}#ID table.mq th:nth-child(2),#ID table.mq td:nth-child(2){text-align:right}#ID table.mq td{padding:6px;vertical-align:top}#ID table.mq.pol th,#ID table.mq.pol td{text-align:right}#ID table.mq.pol th:first-child,#ID table.mq.pol td:first-child{text-align:left}#ID table.mq th:first-child,#ID table.mq td:first-child{text-align:left;color:var(--fg)}#ID table.mq th:first-child{color:var(--muted)}#ID table.mq td.x{color:var(--up);font-weight:700}#ID table.mq td.c{color:#93d36d;font-weight:700}#ID table.mq tr.best td{background:color-mix(in srgb,var(--accent) 10%,transparent)}#ID table.mq tr.rare td{background:color-mix(in srgb,var(--c) 13%,transparent)}#ID table.mq tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}#ID table.mq tr.best .nm{font-weight:700}#ID table.mq tr.best td.sc{color:var(--accent);font-weight:700}#ID .ib{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font:700 9px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c);color:var(--c);vertical-align:1px}#ID .ib.rare{background:var(--c);color:#fff;animation:synGlow 1.6s ease-in-out infinite}@keyframes synGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 9px 2px var(--c)}}@media (prefers-reduced-motion:reduce){#ID .ib.rare{animation:none}}#ID .mqitem{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}#ID .mqitem img{width:38px;height:22px;object-fit:contain;background:var(--fg);border-radius:4px;padding:2px}#ID .mqrate{margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);cursor:help}#ID .mqrate b{display:block;font-weight:700;color:var(--fg)}#ID .mqrate.up b{color:#93d36d}#ID .mqrate.down b{color:#ff8a8a}#ID .gb{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font:700 10px/1.6 system-ui,sans-serif;background:#f2c94c;color:#2b1d00;vertical-align:1px}#ID table.mq tr.gold td{background:color-mix(in srgb,#f2c94c 16%,transparent)}#ID table.mq tr.gold td:first-child{box-shadow:inset 3px 0 0 #f2c94c}#ID .mqgold{font-size:12px;margin:0 0 6px;padding:5px 8px;border-radius:6px;border:1px solid #f2c94c;color:#f2c94c;background:color-mix(in srgb,#f2c94c 10%,transparent)}#ID .mqgold b{color:var(--fg)}#ID .golink{color:var(--accent);font-weight:600}#ID table.dq th.here{background:var(--accent);color:var(--on-accent);border-radius:6px 6px 0 0}#ID table.dq td.here{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg);font-weight:600}#ID a.mrun{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;height:22px;margin-top:8px;padding:0 8px;border-radius:6px;overflow:hidden;background:var(--soft);color:var(--fg);font-size:12px;text-decoration:none}#ID a.mrun:hover{outline:1px solid var(--accent)}#ID .mfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.38;transition:width 1s linear}#ID a.mrun.ready .mfill{background:#6bb133}#ID .mtxt,#ID .mleft{position:relative;white-space:nowrap}#ID .mleft{font-weight:600;font-variant-numeric:tabular-nums}#ID .mqstat{margin:0 0 5px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted)}#ID .mqstat b{color:var(--fg);font-weight:600}#ID .mqstat.warn,#ID .mqstat.warn b{color:#e8c46a}#ID .mqstat.ok,#ID .mqstat.ok b{color:#93d36d}#ID .lvline{margin:0 0 6px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted);cursor:help}#ID .lvline b{color:var(--fg);font-weight:600}#ID .dqhead{display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:12px;color:var(--muted)}#ID .dqfacts{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .dqfacts b{color:var(--fg);font-weight:600}#ID table.dq td,#ID table.dq th{padding:5px 6px}#ID table.dq td.nm2{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ID .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}#ID .cico{width:15px;height:15px;object-fit:contain;margin-right:5px;vertical-align:-3px}#ID table.dq td.w{font-weight:700}#ID table.dq td.w.hi{color:#93d36d}#ID table.dq td.w.md{color:#e8c46a}#ID table.dq td.w.lo{color:#ff8a8a}#ID table.dq tr.below td:not(.w){opacity:.65}#ID table.dq a.fight{color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}#ID table.dq a.fight:hover{text-decoration:underline}#ID .mqnote{margin-top:6px;font-size:11px;color:var(--muted)}#ID .remind{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:11px;color:var(--muted)}"
+    + "#ID .msrow{display:flex;align-items:center;gap:6px;margin:8px 0 2px}#ID input.msearch{flex:1;min-width:0;width:auto;margin:0;font-family:inherit}#ID .seg.area button{padding:5px 9px;letter-spacing:.02em;white-space:nowrap}#ID .pick{font:normal 28px/1.1 Impact,'Arial Narrow',sans-serif;color:var(--accent);margin:2px 0 4px}#ID .mqhead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}#ID .lead{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .lead b.x{color:var(--up)}#ID .lead b.c{color:#93d36d}#ID table.mq th:nth-child(2),#ID table.mq td:nth-child(2){text-align:right}#ID table.mq td{padding:6px;vertical-align:top}#ID table.mq.pol th,#ID table.mq.pol td{text-align:right}#ID table.mq.pol th:first-child,#ID table.mq.pol td:first-child{text-align:left}#ID table.mq th:first-child,#ID table.mq td:first-child{text-align:left;color:var(--fg)}#ID table.mq th:first-child{color:var(--muted)}#ID table.mq td.x{color:var(--up);font-weight:700}#ID table.mq td.c{color:#93d36d;font-weight:700}#ID table.mq tr.best td{background:color-mix(in srgb,var(--accent) 10%,transparent)}#ID table.mq tr.rare td{background:color-mix(in srgb,var(--c) 13%,transparent)}#ID table.mq tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}#ID table.mq tr.best .nm{font-weight:700}#ID table.mq tr.best td.sc{color:var(--accent);font-weight:700}#ID .ib{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font:700 9px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c);color:var(--c);vertical-align:1px}#ID .ib.rare{background:var(--c);color:#fff;animation:synGlow 1.6s ease-in-out infinite}@keyframes synGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 9px 2px var(--c)}}@media (prefers-reduced-motion:reduce){#ID .ib.rare{animation:none}}#ID .mqitem{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}#ID .mqitem img{width:38px;height:22px;object-fit:contain;background:var(--fg);border-radius:4px;padding:2px}#ID .mqrate{margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);cursor:help}#ID .mqrate b{display:block;font-weight:700;color:var(--fg)}#ID .mqrate.up b{color:#93d36d}#ID .mqrate.down b{color:#ff8a8a}#ID .gb{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font:700 10px/1.6 system-ui,sans-serif;background:#f2c94c;color:#2b1d00;vertical-align:1px}#ID table.mq tr.gold td{background:color-mix(in srgb,#f2c94c 16%,transparent)}#ID table.mq tr.gold td:first-child{box-shadow:inset 3px 0 0 #f2c94c}#ID .mqgold{font-size:12px;margin:0 0 6px;padding:5px 8px;border-radius:6px;border:1px solid #f2c94c;color:#f2c94c;background:color-mix(in srgb,#f2c94c 10%,transparent)}#ID .mqgold b{color:var(--fg)}#ID .golink{color:var(--accent);font-weight:600}#ID table.dq th.here{background:var(--accent);color:var(--on-accent);border-radius:6px 6px 0 0}#ID table.dq td.here{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg);font-weight:600}#ID a.mrun{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;height:22px;margin-top:8px;padding:0 8px;border-radius:6px;overflow:hidden;background:var(--soft);color:var(--fg);font-size:12px;text-decoration:none}#ID a.mrun:hover{outline:1px solid var(--accent)}#ID .mfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.38;transition:width 1s linear}#ID a.mrun.ready .mfill{background:#6bb133}.mrun+.dbar{margin-top:4px}#ID .mtxt,#ID .mleft{position:relative;white-space:nowrap}#ID .mleft{font-weight:600;font-variant-numeric:tabular-nums}#ID .mqstat{margin:0 0 5px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted)}#ID .mqstat b{color:var(--fg);font-weight:600}#ID .mqstat.warn,#ID .mqstat.warn b{color:#e8c46a}#ID .mqstat.ok,#ID .mqstat.ok b{color:#93d36d}#ID .lvline{margin:0 0 6px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted);cursor:help}#ID .lvline b{color:var(--fg);font-weight:600}#ID .dqhead{display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:12px;color:var(--muted)}#ID .dqfacts{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .dqfacts b{color:var(--fg);font-weight:600}#ID table.dq td,#ID table.dq th{padding:5px 6px}#ID table.dq td.nm2{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ID .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}#ID .cico{width:15px;height:15px;object-fit:contain;margin-right:5px;vertical-align:-3px}#ID table.dq td.w{font-weight:700}#ID table.dq td.w.hi{color:#93d36d}#ID table.dq td.w.md{color:#e8c46a}#ID table.dq td.w.lo{color:#ff8a8a}#ID table.dq tr.below td:not(.w){opacity:.65}#ID table.dq a.fight{color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}#ID table.dq a.fight:hover{text-decoration:underline}#ID .mqnote{margin-top:6px;font-size:11px;color:var(--muted)}#ID .remind{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:11px;color:var(--muted)}"
     + "#ID .seg{display:inline-flex;border:1px solid var(--strong);border-radius:6px;overflow:hidden}#ID .seg button{border:0;border-radius:0;padding:5px 8px}#ID .seg button+button{border-left:1px solid var(--strong)}#ID .seg button.on{background:var(--accent);color:var(--on-accent)}"
     + "#ID .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}"
     + "#ID th .btag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;background:#f7c548;color:#2a1800;font-size:9.5px;font-weight:800;vertical-align:1px}"
@@ -4584,6 +4587,36 @@ function reporter() {
   }
   function missionPct(run) { return run.left && run.total > 0 ? Math.max(0, Math.min(100, run.left / run.total * 100)).toFixed(1) : 100; }
   function missionLeftText(run) { return run.left ? clockText(run.left) + " · " + clock(Date.now() + run.left * 1000) : "ready"; }
+  // Duel bar (leader panel first, since 2.69.0): the free duel attack timer (the game's nextDuelAttackAt, see duelCooldown) under
+  // the mission bar on every tab. The game drops that data a few minutes after you leave the duel page, so the last time seen is
+  // kept (s.duelNext = {at, total}, total = time left when that time was first seen, for the bar).
+  var duelNext = null;
+  function duelNextAt() {
+    if (!duelNext) { duelNext = load().duelNext || { at: 0, total: 0 }; }
+    var at = duelCooldown();
+    if (at && at !== duelNext.at) { duelNext = { at: at, total: Math.max(0, at - Date.now()) }; var s = load(); s.duelNext = duelNext; save(s); }
+    return duelNext;
+  }
+  function duelBarLeft(d) { return Math.max(0, Math.ceil((d.at - Date.now()) / 1000)); }
+  function duelBarHtml() {
+    if (MEMBER) { return ""; }
+    var d = duelNextAt();
+    if (!d.at) { return ""; }
+    var left = duelBarLeft(d);
+    return "<a class='mrun dbar" + (left ? "" : " ready") + "' href='" + DUELS + "' title='Open duels'><i class='mfill dfill' style='width:" + duelBarPct(d, left) + "%'></i><span class='mtxt'>⚔️ Free duel attack</span><b class='mleft dleft'>" + duelBarText(d, left) + "</b></a>";
+  }
+  function duelBarPct(d, left) { return left && d.total > 0 ? Math.max(0, Math.min(100, left * 1000 / d.total * 100)).toFixed(1) : 100; }
+  function duelBarText(d, left) { return left ? clockText(left) + " · " + clock(d.at) : "ready"; }
+  function updateDuelBar() {
+    if (!box || MEMBER) { return; }
+    var el = box.querySelector(".dbar");
+    if (!el) { return; }
+    var d = duelNextAt(), left = duelBarLeft(d);
+    el.querySelector(".dfill").style.width = duelBarPct(d, left) + "%";
+    el.querySelector(".dleft").textContent = duelBarText(d, left);
+    el.classList.toggle("ready", !left);
+  }
+  setInterval(function () { try { updateDuelBar(); } catch (e) {} }, 1000);
   function updateMissionBar() {
     if (!box) { return; }
     var run = missionRunning(), fill = box.querySelector(".mfill"), left = box.querySelector(".mleft"), chip = box.querySelector(".mrunchip");
@@ -6503,7 +6536,7 @@ function reporter() {
         + "<b class='vv'>" + (volume ? volume + "%" : "Off") + "</b></div>";
     }
     html = html.replace("</style>", "</style>" + xmasSnowHtml(s));
-    html += alertHtml(s) + missionBarHtml();
+    html += alertHtml(s) + missionBarHtml() + duelBarHtml();
     if (MEMBER || area === "personal") {
       html += "<div class='tabs'>" + (MEMBER ? [["missions", "🎯 Missions"], ["gang", "🗺️ Gang war"], ["timers", "⏱ Timers"], ["today", "📈 Today"], ["duels", "⚔️ Duels"]].concat(warTabOk() ? [["war", "🏴 War"]] : [])
         : [["missions", "🎯 Missions"], ["duels", "⚔️ Duels"], ["gang", "🗺️ Gang war"], ["timers", "⏱ Timers"], ["today", "📈 Today"]]).map(function (o) {
