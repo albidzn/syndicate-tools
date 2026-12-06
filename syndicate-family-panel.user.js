@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Family Panel
 // @namespace    syndicate-tools-member
-// @version      2.65.2
+// @version      2.67.2
 // @description  Your own panel beside Mafia Reborn: best missions, gang war, timers, what you gained today, your activity points and your damage.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -21,7 +21,7 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.65.2";
+  var VERSION = "2.67.2";
   var MEMBER = true;
   var KEY = ("syn-member");
   var ID = "syn-activity-panel";
@@ -873,6 +873,7 @@ function reporter() {
     + "#ID .msrow{display:flex;align-items:center;gap:6px;margin:8px 0 2px}#ID input.msearch{flex:1;min-width:0;width:auto;margin:0;font-family:inherit}#ID .seg.area button{padding:5px 9px;letter-spacing:.02em;white-space:nowrap}#ID .pick{font:normal 28px/1.1 Impact,'Arial Narrow',sans-serif;color:var(--accent);margin:2px 0 4px}#ID .mqhead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}#ID .lead{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .lead b.x{color:var(--up)}#ID .lead b.c{color:#93d36d}#ID table.mq th:nth-child(2),#ID table.mq td:nth-child(2){text-align:right}#ID table.mq td{padding:6px;vertical-align:top}#ID table.mq.pol th,#ID table.mq.pol td{text-align:right}#ID table.mq.pol th:first-child,#ID table.mq.pol td:first-child{text-align:left}#ID table.mq th:first-child,#ID table.mq td:first-child{text-align:left;color:var(--fg)}#ID table.mq th:first-child{color:var(--muted)}#ID table.mq td.x{color:var(--up);font-weight:700}#ID table.mq td.c{color:#93d36d;font-weight:700}#ID table.mq tr.best td{background:color-mix(in srgb,var(--accent) 10%,transparent)}#ID table.mq tr.rare td{background:color-mix(in srgb,var(--c) 13%,transparent)}#ID table.mq tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}#ID table.mq tr.best .nm{font-weight:700}#ID table.mq tr.best td.sc{color:var(--accent);font-weight:700}#ID .ib{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font:700 9px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c);color:var(--c);vertical-align:1px}#ID .ib.rare{background:var(--c);color:#fff;animation:synGlow 1.6s ease-in-out infinite}@keyframes synGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 9px 2px var(--c)}}@media (prefers-reduced-motion:reduce){#ID .ib.rare{animation:none}}#ID .mqitem{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}#ID .mqitem img{width:38px;height:22px;object-fit:contain;background:var(--fg);border-radius:4px;padding:2px}#ID .mqrate{margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);cursor:help}#ID .mqrate b{display:block;font-weight:700;color:var(--fg)}#ID .mqrate.up b{color:#93d36d}#ID .mqrate.down b{color:#ff8a8a}#ID .gb{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font:700 10px/1.6 system-ui,sans-serif;background:#f2c94c;color:#2b1d00;vertical-align:1px}#ID table.mq tr.gold td{background:color-mix(in srgb,#f2c94c 16%,transparent)}#ID table.mq tr.gold td:first-child{box-shadow:inset 3px 0 0 #f2c94c}#ID .mqgold{font-size:12px;margin:0 0 6px;padding:5px 8px;border-radius:6px;border:1px solid #f2c94c;color:#f2c94c;background:color-mix(in srgb,#f2c94c 10%,transparent)}#ID .mqgold b{color:var(--fg)}#ID .golink{color:var(--accent);font-weight:600}#ID table.dq th.here{background:var(--accent);color:var(--on-accent);border-radius:6px 6px 0 0}#ID table.dq td.here{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg);font-weight:600}#ID a.mrun{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;height:22px;margin-top:8px;padding:0 8px;border-radius:6px;overflow:hidden;background:var(--soft);color:var(--fg);font-size:12px;text-decoration:none}#ID a.mrun:hover{outline:1px solid var(--accent)}#ID .mfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.38;transition:width 1s linear}#ID a.mrun.ready .mfill{background:#6bb133}#ID .mtxt,#ID .mleft{position:relative;white-space:nowrap}#ID .mleft{font-weight:600;font-variant-numeric:tabular-nums}#ID .mqstat{margin:0 0 5px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted)}#ID .mqstat b{color:var(--fg);font-weight:600}#ID .mqstat.warn,#ID .mqstat.warn b{color:#e8c46a}#ID .mqstat.ok,#ID .mqstat.ok b{color:#93d36d}#ID .lvline{margin:0 0 6px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted);cursor:help}#ID .lvline b{color:var(--fg);font-weight:600}#ID .dqhead{display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:12px;color:var(--muted)}#ID .dqfacts{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .dqfacts b{color:var(--fg);font-weight:600}#ID table.dq td,#ID table.dq th{padding:5px 6px}#ID table.dq td.nm2{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ID .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}#ID .cico{width:15px;height:15px;object-fit:contain;margin-right:5px;vertical-align:-3px}#ID table.dq td.w{font-weight:700}#ID table.dq td.w.hi{color:#93d36d}#ID table.dq td.w.md{color:#e8c46a}#ID table.dq td.w.lo{color:#ff8a8a}#ID table.dq tr.below td:not(.w){opacity:.65}#ID table.dq a.fight{color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}#ID table.dq a.fight:hover{text-decoration:underline}#ID .mqnote{margin-top:6px;font-size:11px;color:var(--muted)}#ID .remind{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:11px;color:var(--muted)}"
     + "#ID .seg{display:inline-flex;border:1px solid var(--strong);border-radius:6px;overflow:hidden}#ID .seg button{border:0;border-radius:0;padding:5px 8px}#ID .seg button+button{border-left:1px solid var(--strong)}#ID .seg button.on{background:var(--accent);color:var(--on-accent)}"
     + "#ID .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}"
+    + "#ID th .btag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;background:#f7c548;color:#2a1800;font-size:9.5px;font-weight:800;vertical-align:1px}"
     // The game's hover boxes are placed against the whole window, so they can land on the panel: they go on top. Its dialogs stay below, as before.
     + "body>[data-portal]>:not(.mantine-Modal-root):not(.mantine-Drawer-root):not(.mantine-Overlay-root){z-index:2147483647!important}"
     + "#ID .tabs{display:flex;gap:4px;margin:8px -14px 4px;padding:6px 14px;border-bottom:1px solid var(--strong);position:sticky;top:-12px;z-index:2;background:var(--bg)}"
@@ -1184,6 +1185,87 @@ function reporter() {
     if (chip) { chip.textContent = run.left ? clockText(run.left) : "ready"; }
   }
   setInterval(updateMissionBar, 1000);
+  var BOOST_NAMES = { xp: ["mission XP", "⭐", "XP", "on missions"], cash: ["mission cash", "💰", "CASH", "on missions"], honor: ["duel honor", "🏆", "HONOR", "in duels"] }, boostSeen = {};
+  function boostKindOf(k) { return /xp/i.test(k) ? "xp" : /cash/i.test(k) ? "cash" : /honou?r/i.test(k) ? "honor" : ""; }
+  function activeBoost() {
+    if (!client) { return null; }
+    var now = Date.now(), best = null;
+    function endOf(o) {
+      for (var k in o) {
+        if (!/until|expire|ends?(at)?$|endsat|endat|till|finish/i.test(k) || o[k] == null) { continue; }
+        var t = typeof o[k] === "number" ? (o[k] < 1e11 ? o[k] * 1000 : o[k]) : Date.parse(o[k]);
+        if (t > now && t < now + 3 * 3600000) { return t; } // police boosts last about an hour (the family's 7-day boosts are not these)
+      }
+      return 0;
+    }
+    function look(o, d) {
+      if (!o || typeof o !== "object" || d > 4) { return; }
+      if (Array.isArray(o)) { for (var i = 0; i < o.length && i < 50; i++) { look(o[i], d + 1); } return; }
+      var kind = typeof o.kind === "string" ? o.kind : typeof o.type === "string" ? o.type : typeof o.effect === "string" ? o.effect : "", b = boostKindOf(kind);
+      if (b && /^(mission|duel)_|police|swat/i.test(kind)) {
+        var end = endOf(o), v = +o.value || +o.percent || +o.perc || +o.amount || 0;
+        if (end && v > 0 && (!best || end > best.until)) { best = { kind: b, v: v, until: end }; }
+      }
+      for (var k in o) { if (o[k] && typeof o[k] === "object") { look(o[k], d + 1); } }
+    }
+    try {
+      client.getQueryCache().getAll().forEach(function (q) {
+        var k = q.queryKey && String(q.queryKey[0] || "");
+        if (q.state.data && /^(police|getMe)$|effect|boost|buff/i.test(k)) { look(q.state.data, 0); }
+      });
+    } catch (e) {}
+    if (best) { var id = best.kind + best.until; boostSeen[id] = Math.max(boostSeen[id] || 0, best.until - now); best.total = boostSeen[id]; }
+    return best;
+  }
+  function boostTag(k) { var b = activeBoost(); return b && b.kind === k ? "<span class='btag' title='Your +" + b.v + "% " + BOOST_NAMES[k][0] + " boost is on'>+" + b.v + "%</span>" : ""; }
+  function boostLeft(b) { return clockText(Math.max(0, Math.round((b.until - Date.now()) / 1000))); }
+  // The police bonus card: a small gold card on every game page while the bonus runs, dragged anywhere (kept in syn-bcard-pos),
+  // else just under the game's own trophy. × hides it until this bonus ends. Both editions since 2.67.2.
+  var bcardEl = null, bcardShut = 0, bcardKey = "";
+  var BCARD_CSS = "#syn-bcard{position:fixed;z-index:2147483644;width:272px;padding:6px 10px 9px;border-radius:11px;overflow:hidden;color:#2a1800;font:13px/1.3 system-ui,sans-serif;text-align:left;"
+    + "background:linear-gradient(115deg,#fff0b0,#f7c548 45%,#e39a17);border:1px solid #ffe9a8;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 16px rgba(247,197,72,.5),inset 0 1px 0 rgba(255,255,255,.7);user-select:none}"
+    + "#syn-bcard *{box-sizing:border-box}#syn-bcard:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-100%);animation:synshine 4s ease-in-out infinite}"
+    + "@keyframes synshine{60%,100%{transform:translateX(100%)}}@keyframes synpulse{50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 26px rgba(255,70,50,.9)}}#syn-bcard.end{animation:synpulse 1.2s ease-in-out infinite}"
+    + "#syn-bcard .bh{display:flex;align-items:center;gap:6px;cursor:move;font:800 10px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75}#syn-bcard .bh span{flex:1}"
+    + "#syn-bcard .bh button{all:unset;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;opacity:.8}#syn-bcard .bh button:hover{opacity:1}"
+    + "#syn-bcard .bb{display:flex;align-items:center;gap:9px;cursor:move}#syn-bcard .bb img{width:38px;height:38px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}#syn-bcard .bb .bi{font-size:30px;flex:none}"
+    + "#syn-bcard .bt{flex:1;min-width:0}#syn-bcard .bt b{display:block;white-space:nowrap;font:normal 22px/1.05 Impact,'Arial Narrow',sans-serif;letter-spacing:.02em}#syn-bcard .bt small{display:block;white-space:nowrap;font-size:11px;font-weight:600;opacity:.75}"
+    + "#syn-bcard .bl{flex:none;font:800 21px/1 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}"
+    + "#syn-bcard .bbar{position:absolute;left:0;bottom:0;height:4px;background:#7a3d00;opacity:.55;transition:width 1s linear}"
+    + "@media (prefers-reduced-motion:reduce){#syn-bcard:after,#syn-bcard.end{animation:none}}";
+  function bcardTick() {
+    var b = activeBoost(), now = Date.now();
+    if (!b || b.until <= now || bcardShut === b.until || !/^\/game(\/|$)/.test(location.pathname)) { if (bcardEl) { bcardEl.remove(); bcardEl = null; bcardKey = ""; } return; }
+    var n = BOOST_NAMES[b.kind], left = b.until - now, key = b.kind + b.v + b.until;
+    if (!bcardEl || !document.body.contains(bcardEl)) {
+      if (!document.getElementById("syn-bcard-css")) { var st = document.createElement("style"); st.id = "syn-bcard-css"; st.textContent = BCARD_CSS; document.head.appendChild(st); }
+      bcardEl = document.createElement("div"); bcardEl.id = "syn-bcard"; bcardKey = "";
+      bcardEl.addEventListener("click", function (e) { if (e.target.closest("[data-bclose]")) { var x = activeBoost(); bcardShut = x ? x.until : 0; bcardEl.remove(); bcardEl = null; } });
+      bcardEl.addEventListener("mousedown", function (e) {
+        if (e.target.closest("button")) { return; }
+        var r = bcardEl.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+        var move = function (ev) { bcardEl.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - dx)) + "px"; bcardEl.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)) + "px"; };
+        var up = function () { removeEventListener("mousemove", move); removeEventListener("mouseup", up); try { localStorage.setItem("syn-bcard-pos", JSON.stringify({ x: parseInt(bcardEl.style.left, 10), y: parseInt(bcardEl.style.top, 10) })); } catch (e2) {} };
+        addEventListener("mousemove", move); addEventListener("mouseup", up); e.preventDefault();
+      });
+      document.body.appendChild(bcardEl);
+      var pos = null; try { pos = JSON.parse(localStorage.getItem("syn-bcard-pos") || "null"); } catch (e) {}
+      var tr = document.querySelector("img[alt='Police bonus']"), rr = tr && tr.getBoundingClientRect(), x, y;
+      if (pos) { x = pos.x; y = pos.y; } else if (rr && rr.width) { x = rr.left + rr.width / 2 - 136; y = rr.bottom + 10; } else { x = (innerWidth - 236) / 2; y = 70; }
+      bcardEl.style.left = Math.max(4, Math.min(innerWidth - 276, x)) + "px"; bcardEl.style.top = Math.max(4, Math.min(innerHeight - 60, y)) + "px";
+    }
+    if (key !== bcardKey) {
+      bcardKey = key;
+      bcardEl.title = b.v + "% more " + n[0] + " until " + clock(b.until);
+      bcardEl.innerHTML = "<div class='bh'><span>🚓 Police bonus</span><button type='button' data-bclose title='Hide until this bonus ends'>×</button></div>"
+        + "<div class='bb'><img src='/assets/img/police/bonus.svg' alt=''><span class='bt'><b>+" + b.v + "% " + n[2] + "</b><small>" + n[3] + " · ends " + clock(b.until) + "</small></span><span class='bl'></span></div><i class='bbar'></i>";
+      var im = bcardEl.querySelector("img"); im.onerror = function () { var sp = document.createElement("span"); sp.className = "bi"; sp.textContent = n[1]; im.replaceWith(sp); };
+    }
+    bcardEl.querySelector(".bl").textContent = boostLeft(b);
+    bcardEl.querySelector(".bbar").style.width = Math.min(100, left / (b.total || left) * 100).toFixed(1) + "%";
+    bcardEl.classList.toggle("end", left < 5 * 60000);
+  }
+  setInterval(function () { try { bcardTick(); } catch (e) {} }, 1000);
   function clockText(sec) { return sec >= 3600 ? leftText(sec * 1000) : Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
   // Energy goes up by 1 every 13 minutes by the clock: at :00, :13, :26, :39 and :52 of each hour (UTC minutes, the same in most time zones).
   var ENERGY_STEP = 13;
@@ -1224,7 +1306,7 @@ function reporter() {
       + "<div class='lead'>Most XP per energy: <b class='x'>" + esc(r.bx.name) + "</b> · Most cash per energy: <b class='c'>" + esc(r.bc.name) + "</b></div>"
       + mqGoldLine()
       + (mode === "stats" ? "<div class='mqnote' style='margin:2px 0 6px'>" + (r.sw ? "Score = cash/E + XP/E × " + r.sw.k.toFixed(2) + ". At level " + r.sw.L + " a level is worth about " + LV_POINTS + " stat points (" + (LV_POINTS * STAT_PRICE).toLocaleString("en-US") + " cash) and takes " + Math.round(xpStep(r.sw.L)).toLocaleString("en-US") + " XP." + (function () { var tie = missions.filter(function (m) { return m !== r.bs && m.score >= 98; }).map(function (m) { return m.name; }); return tie.length ? " " + r.bs.name + " and " + tie.join(" and ") + " are practically tied: pick either." : ""; })() : "Your level isn't known yet, so this ranks like Balanced for now.") + "</div>" : "")
-      + "<table class='mq'><thead><tr><th>Mission</th><th>Energy</th><th>XP/E</th><th>Cash/E</th><th>Score</th></tr></thead><tbody>";
+      + "<table class='mq'><thead><tr><th>Mission</th><th>Energy</th><th>XP/E" + boostTag("xp") + "</th><th>Cash/E" + boostTag("cash") + "</th><th>Score</th></tr></thead><tbody>";
     var meNow = duelMe(), energyNow = meNow && typeof meNow.energy === "number" ? meNow.energy : null;
     missions.forEach(function (m) {
       var it = m.item ? mqItemInfo(m.item) : null;
@@ -1354,22 +1436,32 @@ function reporter() {
       r[0]++; if (x.e === "police") { r[1]++; } if (x.e === "swat") { r[2]++; }
     });
     var xp = (pd.fights || []).filter(function (f) { return f.won && f.fx === "mission_xp" && f.v > 0; }).length;
-    return { k: k, xp: xp };
+    // What the police and SWAT fights themselves gave: per type [fought, won, XP boosts, cash boosts, honor boosts,
+    // then the boosts' % added up for XP, cash and honor] (a boost is a won fight with a plus effect of that kind).
+    var fx = { police: [0, 0, 0, 0, 0, 0, 0, 0], swat: [0, 0, 0, 0, 0, 0, 0, 0] };
+    (pd.fights || []).forEach(function (f) {
+      var r = fx[f.t === "swat" ? "swat" : f.t === "police" ? "police" : ""];
+      if (!r) { return; }
+      r[0]++; if (f.won) { r[1]++; }
+      var i = /xp/i.test(f.fx) ? 0 : /cash/i.test(f.fx) ? 1 : /honou?r/i.test(f.fx) ? 2 : -1;
+      if (f.won && i >= 0 && f.v > 0) { r[2 + i]++; r[5 + i] += Math.round(f.v); }
+    });
+    return { k: k, xp: xp, fx: fx };
   }
   function policeShareSet(s, f) { var x = load(); x.policeShare = x.policeShare || {}; f(x.policeShare); save(x); }
   function policeShareTick() {
     if (policeBusy || !ACCT || !window.fetch) { return; }
     var s = load(), sh = s.policeShare || {}, pd = s.police, now = Date.now(), acct = ACCT;
-    if (!sh.off && pd && pd.checks && pd.checks.length && now - (sh.sentAt || 0) > POLICE_SEND_EVERY && now > (sh.tryAt || 0) && window.crypto && crypto.subtle) {
+    if (!sh.off && pd && pd.checks && pd.checks.length && (now - (sh.sentAt || 0) > POLICE_SEND_EVERY || !MEMBER && !sh.fxSent) && now > (sh.tryAt || 0) && window.crypto && crypto.subtle) {
       policeBusy = true;
       policeShareSet(s, function (x) { x.tryAt = now + POLICE_RETRY; });
       var c = policeCounts(pd);
       crypto.subtle.digest("SHA-256", new TextEncoder().encode("syn-police:" + acct)).then(function (h) {
         var a = Array.prototype.map.call(new Uint8Array(h).slice(0, 8), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
         // text/plain keeps it a simple request (no preflight), which the sheet's web app accepts.
-        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify({ a: a, since: pd.since || now, k: c.k, xp: c.xp }) });
+        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify(({ a: a, since: pd.since || now, k: c.k, xp: c.xp })) });
       }).then(function (r) { return r.json(); }).then(function (r) {
-        if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0; }); }
+        if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0;  }); }
       }).catch(function () {}).then(function () { policeBusy = false; });
       return;
     }
@@ -2696,7 +2788,7 @@ function reporter() {
       return;
     }
      area = "personal"; 
-    html += "<div class='top' title='" + DRAG_TIP + "'>" + (("<span class='mtitle'>" + (xmasOn() ? "<span class='xhat'>🎩<em></em></span>" : "🎩") + " " + esc(last && last.fam.name || "Family") + (myRank() ? "" : " panel") + "</span>")) + (ACCT_NAME ? "<span class='acct' title='The account logged in. Each account keeps its own panel data in this browser.'>👤 " + esc(ACCT_NAME) + (MEMBER && myRank() ? " <small>· " + RANKS[myRank()] + "</small>" : "") + "</span>" : "") + "<span class='grow'></span>"
+    html += "<div class='top' title='" + DRAG_TIP + "'>" + (("<span class='mtitle'>" + (xmasOn() ? "<span class='xhat'>🎩<em></em></span>" : "🎩") + " " + esc(last && last.fam.name || "Family") + (myRank() ? "" : " panel") + "</span>")) + (ACCT_NAME ? "<span class='acct' title='The account logged in. Each account keeps its own panel data in this browser.'>👤 " + esc(ACCT_NAME) + (myRank() ? " <small>· " + RANKS[myRank()] + "</small>" : "") + "</span>" : "") + "<span class='grow'></span>"
       + (xmasOn() ? "<button type='button' class='icon" + (s.xmasSnow === false ? " xoff" : "") + "' data-xsnow title='" + (city() === "miami" ? "Sparkles" : "Snow") + " on/off'>" + (city() === "miami" ? "✨" : "❄️") + "</button>" : "")
       + "<button type='button' class='icon vol' data-vol title='Game sound volume (this PC)'>" + (volume === 0 ? "🔇" : volume < 50 ? "🔉" : "🔊") + " " + volume + "%</button>"
       + "<button type='button' class='icon' data-min title='Minimize'>&ndash;</button>" + close + "</div>";

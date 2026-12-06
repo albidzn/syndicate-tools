@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.67.1
+// @version      2.67.2
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.1";
+  var VERSION = "2.67.2";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.67.2": [
+      "Police bonus card is on in the member panel too, with a member note."
+    ],
     "2.67.1": [
       "Police bonus card fixed: 2.67.0 showed the family boosts in its place. It's now its own small gold card you can drag anywhere, with the game's bonus picture and a live countdown."
     ],
@@ -4001,6 +4004,7 @@ function reporter() {
   // only versions that changed the member panel have a note here. img: a picture in the repo's notes folder.
   // s.panelNote = the newest note posted from this PC. The first time, only the newest note goes out; after that, every newer one.
   var MEMBER_NOTES = {
+    "2.67.2": { text: "• 🚓 **Police bonus card**: when a won police or SWAT fight gives you the game's bonus (like **+25% mission cash** for an hour), a small gold card shows it with a **live countdown** on every game page. Drag it where you like, × hides it until that bonus ends. The matching column on the Missions tab gets a +25% tag too.", img: "notes/2.67.2.png" },
     "2.65.2": { text: "• 🏴 **Family card**, for Counselors: a new **With gear** box. Press 🔍 Check and it loads everyone in both families with their real gear (about a second each) and plays the war out, then shows our win chance and how many we'd lose.", img: "notes/2.65.2.png" },
     "2.64.1": { text: "• 🏴 **Family card**: open another family's page and a strip shows our **war chance** against them, their strength and levels next to ours, whether they can be **attacked right now** (or when they're free) and our past wars with them. Just information, nothing gets declared.", img: "notes/2.64.1.png" },
     "2.63.2": { text: "• ⚔️ **Player card**: open anyone's profile in the game and a small card pops up with your **win chance** against them, the **honor** you'd win or lose, how many times you attacked them today and your past fights with them. Drag it where you like, × closes it.", img: "notes/2.63.2.png" },
@@ -4593,10 +4597,10 @@ function reporter() {
     if (best) { var id = best.kind + best.until; boostSeen[id] = Math.max(boostSeen[id] || 0, best.until - now); best.total = boostSeen[id]; }
     return best;
   }
-  function boostTag(k) { var b = !MEMBER && activeBoost(); return b && b.kind === k ? "<span class='btag' title='Your +" + b.v + "% " + BOOST_NAMES[k][0] + " boost is on'>+" + b.v + "%</span>" : ""; }
+  function boostTag(k) { var b = activeBoost(); return b && b.kind === k ? "<span class='btag' title='Your +" + b.v + "% " + BOOST_NAMES[k][0] + " boost is on'>+" + b.v + "%</span>" : ""; }
   function boostLeft(b) { return clockText(Math.max(0, Math.round((b.until - Date.now()) / 1000))); }
   // The police bonus card: a small gold card on every game page while the bonus runs, dragged anywhere (kept in syn-bcard-pos),
-  // else just under the game's own trophy. × hides it until this bonus ends. Leader panel only for now.
+  // else just under the game's own trophy. × hides it until this bonus ends. Both editions since 2.67.2.
   var bcardEl = null, bcardShut = 0, bcardKey = "";
   var BCARD_CSS = "#syn-bcard{position:fixed;z-index:2147483644;width:272px;padding:6px 10px 9px;border-radius:11px;overflow:hidden;color:#2a1800;font:13px/1.3 system-ui,sans-serif;text-align:left;"
     + "background:linear-gradient(115deg,#fff0b0,#f7c548 45%,#e39a17);border:1px solid #ffe9a8;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 16px rgba(247,197,72,.5),inset 0 1px 0 rgba(255,255,255,.7);user-select:none}"
@@ -4610,7 +4614,6 @@ function reporter() {
     + "#syn-bcard .bbar{position:absolute;left:0;bottom:0;height:4px;background:#7a3d00;opacity:.55;transition:width 1s linear}"
     + "@media (prefers-reduced-motion:reduce){#syn-bcard:after,#syn-bcard.end{animation:none}}";
   function bcardTick() {
-    if (MEMBER) { return; }
     var b = activeBoost(), now = Date.now();
     if (!b || b.until <= now || bcardShut === b.until || !/^\/game(\/|$)/.test(location.pathname)) { if (bcardEl) { bcardEl.remove(); bcardEl = null; bcardKey = ""; } return; }
     var n = BOOST_NAMES[b.kind], left = b.until - now, key = b.kind + b.v + b.until;
