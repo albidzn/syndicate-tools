@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.66.0
+// @version      2.67.0
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.66.0";
+  var VERSION = "2.67.0";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.67.0": [
+      "Boost banner: when a police or SWAT win gives you a timed boost (like +25% mission cash), a gold banner with a live countdown shows at the top of the Personal tab, and the matching column on the Missions tab gets a +25% tag. Leader panel only for now."
+    ],
     "2.66.0": [
       "Police odds sheet: the panel now also sends what each police and SWAT fight gave (XP, cash or honor boost, and how big), so the sheet can show the odds for each. Leader panel only for now; the sheet script needs the update too."
     ],
@@ -4191,6 +4194,16 @@ function reporter() {
     + "#ID .msrow{display:flex;align-items:center;gap:6px;margin:8px 0 2px}#ID input.msearch{flex:1;min-width:0;width:auto;margin:0;font-family:inherit}#ID .seg.area button{padding:5px 9px;letter-spacing:.02em;white-space:nowrap}#ID .pick{font:normal 28px/1.1 Impact,'Arial Narrow',sans-serif;color:var(--accent);margin:2px 0 4px}#ID .mqhead{display:flex;align-items:center;gap:8px;margin:10px 0 6px}#ID .lead{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .lead b.x{color:var(--up)}#ID .lead b.c{color:#93d36d}#ID table.mq th:nth-child(2),#ID table.mq td:nth-child(2){text-align:right}#ID table.mq td{padding:6px;vertical-align:top}#ID table.mq.pol th,#ID table.mq.pol td{text-align:right}#ID table.mq.pol th:first-child,#ID table.mq.pol td:first-child{text-align:left}#ID table.mq th:first-child,#ID table.mq td:first-child{text-align:left;color:var(--fg)}#ID table.mq th:first-child{color:var(--muted)}#ID table.mq td.x{color:var(--up);font-weight:700}#ID table.mq td.c{color:#93d36d;font-weight:700}#ID table.mq tr.best td{background:color-mix(in srgb,var(--accent) 10%,transparent)}#ID table.mq tr.rare td{background:color-mix(in srgb,var(--c) 13%,transparent)}#ID table.mq tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}#ID table.mq tr.best .nm{font-weight:700}#ID table.mq tr.best td.sc{color:var(--accent);font-weight:700}#ID .ib{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font:700 9px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c);color:var(--c);vertical-align:1px}#ID .ib.rare{background:var(--c);color:#fff;animation:synGlow 1.6s ease-in-out infinite}@keyframes synGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 9px 2px var(--c)}}@media (prefers-reduced-motion:reduce){#ID .ib.rare{animation:none}}#ID .mqitem{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}#ID .mqitem img{width:38px;height:22px;object-fit:contain;background:var(--fg);border-radius:4px;padding:2px}#ID .mqrate{margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);cursor:help}#ID .mqrate b{display:block;font-weight:700;color:var(--fg)}#ID .mqrate.up b{color:#93d36d}#ID .mqrate.down b{color:#ff8a8a}#ID .gb{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font:700 10px/1.6 system-ui,sans-serif;background:#f2c94c;color:#2b1d00;vertical-align:1px}#ID table.mq tr.gold td{background:color-mix(in srgb,#f2c94c 16%,transparent)}#ID table.mq tr.gold td:first-child{box-shadow:inset 3px 0 0 #f2c94c}#ID .mqgold{font-size:12px;margin:0 0 6px;padding:5px 8px;border-radius:6px;border:1px solid #f2c94c;color:#f2c94c;background:color-mix(in srgb,#f2c94c 10%,transparent)}#ID .mqgold b{color:var(--fg)}#ID .golink{color:var(--accent);font-weight:600}#ID table.dq th.here{background:var(--accent);color:var(--on-accent);border-radius:6px 6px 0 0}#ID table.dq td.here{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg);font-weight:600}#ID a.mrun{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;height:22px;margin-top:8px;padding:0 8px;border-radius:6px;overflow:hidden;background:var(--soft);color:var(--fg);font-size:12px;text-decoration:none}#ID a.mrun:hover{outline:1px solid var(--accent)}#ID .mfill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.38;transition:width 1s linear}#ID a.mrun.ready .mfill{background:#6bb133}#ID .mtxt,#ID .mleft{position:relative;white-space:nowrap}#ID .mleft{font-weight:600;font-variant-numeric:tabular-nums}#ID .mqstat{margin:0 0 5px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted)}#ID .mqstat b{color:var(--fg);font-weight:600}#ID .mqstat.warn,#ID .mqstat.warn b{color:#e8c46a}#ID .mqstat.ok,#ID .mqstat.ok b{color:#93d36d}#ID .lvline{margin:0 0 6px;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12px;color:var(--muted);cursor:help}#ID .lvline b{color:var(--fg);font-weight:600}#ID .dqhead{display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:12px;color:var(--muted)}#ID .dqfacts{font-size:12px;color:var(--muted);margin:0 0 6px}#ID .dqfacts b{color:var(--fg);font-weight:600}#ID table.dq td,#ID table.dq th{padding:5px 6px}#ID table.dq td.nm2{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ID .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}#ID .cico{width:15px;height:15px;object-fit:contain;margin-right:5px;vertical-align:-3px}#ID table.dq td.w{font-weight:700}#ID table.dq td.w.hi{color:#93d36d}#ID table.dq td.w.md{color:#e8c46a}#ID table.dq td.w.lo{color:#ff8a8a}#ID table.dq tr.below td:not(.w){opacity:.65}#ID table.dq a.fight{color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}#ID table.dq a.fight:hover{text-decoration:underline}#ID .mqnote{margin-top:6px;font-size:11px;color:var(--muted)}#ID .remind{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:11px;color:var(--muted)}"
     + "#ID .seg{display:inline-flex;border:1px solid var(--strong);border-radius:6px;overflow:hidden}#ID .seg button{border:0;border-radius:0;padding:5px 8px}#ID .seg button+button{border-left:1px solid var(--strong)}#ID .seg button.on{background:var(--accent);color:var(--on-accent)}"
     + "#ID .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}"
+    // Active boost banner (gold, with a draining bar; pulses in its last 5 minutes).
+    + "#ID .boost{position:relative;display:flex;align-items:center;gap:10px;margin:6px 0 4px;padding:8px 12px;border-radius:9px;overflow:hidden;color:#2a1800;"
+    + "background:linear-gradient(100deg,#ffe58a,#f7c548 45%,#e8a21c);border:1px solid #ffe9a8;box-shadow:0 0 14px rgba(247,197,72,.45),inset 0 1px 0 rgba(255,255,255,.6)}"
+    + "#ID .boost:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:synshine 3.5s ease-in-out infinite}"
+    + "@keyframes synshine{60%,100%{transform:translateX(100%)}}@keyframes synpulse{50%{box-shadow:0 0 24px rgba(255,90,60,.8),inset 0 1px 0 rgba(255,255,255,.6)}}"
+    + "#ID .boost.end{animation:synpulse 1.2s ease-in-out infinite}#ID .boost .bi{font-size:26px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}"
+    + "#ID .boost .bt{flex:1;min-width:0;line-height:1.15}#ID .boost .bt b{display:block;font:normal 21px/1.05 Impact,'Arial Narrow',sans-serif;letter-spacing:.02em}"
+    + "#ID .boost .bt span{font-size:11.5px;font-weight:600;opacity:.8}#ID .boost .bleft{font:700 22px/1 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}"
+    + "#ID .boost .bbar{position:absolute;left:0;bottom:0;height:3px;background:#7a3d00;opacity:.55;transition:width 1s linear}"
+    + "#ID th .btag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;background:#f7c548;color:#2a1800;font-size:9.5px;font-weight:800;vertical-align:1px}"
     // The game's hover boxes are placed against the whole window, so they can land on the panel: they go on top. Its dialogs stay below, as before.
     + "body>[data-portal]>:not(.mantine-Modal-root):not(.mantine-Drawer-root):not(.mantine-Overlay-root){z-index:2147483647!important}"
     + "#ID .tabs{display:flex;gap:4px;margin:8px -14px 4px;padding:6px 14px;border-bottom:1px solid var(--strong);position:sticky;top:-12px;z-index:2;background:var(--bg)}"
@@ -4548,6 +4561,63 @@ function reporter() {
     if (chip) { chip.textContent = run.left ? clockText(run.left) : "ready"; }
   }
   setInterval(updateMissionBar, 1000);
+  // ===== Active boost (leader panel first) =====
+  // The game's own timed boost (the trophy at the top of the game: "Receive 25% more cash from missions", 58:18) that a won police or
+  // SWAT fight can give. Looked for in the game's data (the police data and your player data): an object with a kind like mission_cash /
+  // mission_xp / duel_honor, a value (%) and an end time in the future. boostSeen remembers the longest time left seen, for the bar.
+  var BOOST_NAMES = { xp: ["mission XP", "⭐"], cash: ["mission cash", "💰"], honor: ["duel honor", "🏆"] }, boostSeen = {};
+  function boostKindOf(k) { return /xp/i.test(k) ? "xp" : /cash/i.test(k) ? "cash" : /honou?r/i.test(k) ? "honor" : ""; }
+  function activeBoost() {
+    if (!client) { return null; }
+    var now = Date.now(), best = null;
+    function endOf(o) {
+      for (var k in o) {
+        if (!/until|expire|ends?(at)?$|endsat|endat|till|finish/i.test(k) || o[k] == null) { continue; }
+        var t = typeof o[k] === "number" ? (o[k] < 1e11 ? o[k] * 1000 : o[k]) : Date.parse(o[k]);
+        if (t > now && t < now + 7 * 864e5) { return t; }
+      }
+      return 0;
+    }
+    function look(o, d) {
+      if (!o || typeof o !== "object" || d > 4) { return; }
+      if (Array.isArray(o)) { for (var i = 0; i < o.length && i < 50; i++) { look(o[i], d + 1); } return; }
+      var kind = typeof o.kind === "string" ? o.kind : typeof o.type === "string" ? o.type : typeof o.effect === "string" ? o.effect : "", b = boostKindOf(kind);
+      if (b && /mission|duel|police|swat|boost|_/i.test(kind)) {
+        var end = endOf(o), v = +o.value || +o.percent || +o.perc || +o.amount || 0;
+        if (end && v > 0 && (!best || end > best.until)) { best = { kind: b, v: v, until: end }; }
+      }
+      for (var k in o) { if (o[k] && typeof o[k] === "object") { look(o[k], d + 1); } }
+    }
+    try {
+      client.getQueryCache().getAll().forEach(function (q) {
+        var k = q.queryKey && String(q.queryKey[0] || "");
+        if (q.state.data && /^(police|getMe)$|effect|boost|buff/i.test(k)) { look(q.state.data, 0); }
+      });
+    } catch (e) {}
+    if (best) { var id = best.kind + best.until; boostSeen[id] = Math.max(boostSeen[id] || 0, best.until - now); best.total = boostSeen[id]; }
+    return best;
+  }
+  function boostTag(k) { var b = !MEMBER && activeBoost(); return b && b.kind === k ? "<span class='btag' title='Your +" + b.v + "% " + BOOST_NAMES[k][0] + " boost is on'>+" + b.v + "%</span>" : ""; }
+  function boostLeft(b) { return clockText(Math.max(0, Math.round((b.until - Date.now()) / 1000))); }
+  function boostHtml() {
+    var b = activeBoost();
+    if (!b) { return ""; }
+    var n = BOOST_NAMES[b.kind], left = b.until - Date.now();
+    return "<div class='boost" + (left < 5 * 60000 ? " end" : "") + "' title='Active boost: " + b.v + "% more " + n[0] + " until " + clock(b.until) + "'><span class='bi'>" + n[1] + "</span>"
+      + "<span class='bt'><b>+" + b.v + "% " + n[0].toUpperCase() + "</b><span>Boost active · ends " + clock(b.until) + "</span></span><span class='bleft'>" + boostLeft(b) + "</span>"
+      + "<i class='bbar' style='width:" + Math.min(100, left / (b.total || left) * 100).toFixed(1) + "%'></i></div>";
+  }
+  function updateBoost() {
+    var el = box && box.querySelector(".boost");
+    if (!el) { return; }
+    var b = activeBoost();
+    if (!b || b.until <= Date.now()) { redraw(); return; }
+    var l = el.querySelector(".bleft"), bar = el.querySelector(".bbar"), left = b.until - Date.now();
+    if (l) { l.textContent = boostLeft(b); }
+    if (bar) { bar.style.width = Math.min(100, left / (b.total || left) * 100).toFixed(1) + "%"; }
+    el.classList.toggle("end", left < 5 * 60000);
+  }
+  setInterval(function () { if (!MEMBER) { updateBoost(); } }, 1000);
   function clockText(sec) { return sec >= 3600 ? leftText(sec * 1000) : Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); }
   // Energy goes up by 1 every 13 minutes by the clock: at :00, :13, :26, :39 and :52 of each hour (UTC minutes, the same in most time zones).
   var ENERGY_STEP = 13, ENERGY_MAX = 100;
@@ -4588,7 +4658,7 @@ function reporter() {
       + "<div class='lead'>Most XP per energy: <b class='x'>" + esc(r.bx.name) + "</b> · Most cash per energy: <b class='c'>" + esc(r.bc.name) + "</b></div>"
       + mqGoldLine()
       + (mode === "stats" ? "<div class='mqnote' style='margin:2px 0 6px'>" + (r.sw ? "Score = cash/E + XP/E × " + r.sw.k.toFixed(2) + ". At level " + r.sw.L + " a level is worth about " + LV_POINTS + " stat points (" + (LV_POINTS * STAT_PRICE).toLocaleString("en-US") + " cash) and takes " + Math.round(xpStep(r.sw.L)).toLocaleString("en-US") + " XP." + (function () { var tie = missions.filter(function (m) { return m !== r.bs && m.score >= 98; }).map(function (m) { return m.name; }); return tie.length ? " " + r.bs.name + " and " + tie.join(" and ") + " are practically tied: pick either." : ""; })() : "Your level isn't known yet, so this ranks like Balanced for now.") + "</div>" : "")
-      + "<table class='mq'><thead><tr><th>Mission</th><th>Energy</th><th>XP/E</th><th>Cash/E</th><th>Score</th></tr></thead><tbody>";
+      + "<table class='mq'><thead><tr><th>Mission</th><th>Energy</th><th>XP/E" + boostTag("xp") + "</th><th>Cash/E" + boostTag("cash") + "</th><th>Score</th></tr></thead><tbody>";
     var meNow = duelMe(), energyNow = meNow && typeof meNow.energy === "number" ? meNow.energy : null;
     missions.forEach(function (m) {
       var it = m.item ? mqItemInfo(m.item) : null;
@@ -6297,7 +6367,7 @@ function reporter() {
         + "<b class='vv'>" + (volume ? volume + "%" : "Off") + "</b></div>";
     }
     html = html.replace("</style>", "</style>" + xmasSnowHtml(s));
-    html += alertHtml(s) + missionBarHtml();
+    html += alertHtml(s) + missionBarHtml() + (MEMBER ? "" : boostHtml());
     if (MEMBER || area === "personal") {
       html += "<div class='tabs'>" + (MEMBER ? [["missions", "🎯 Missions"], ["gang", "🗺️ Gang war"], ["timers", "⏱ Timers"], ["today", "📈 Today"], ["duels", "⚔️ Duels"]].concat(warTabOk() ? [["war", "🏴 War"]] : [])
         : [["missions", "🎯 Missions"], ["duels", "⚔️ Duels"], ["gang", "🗺️ Gang war"], ["timers", "⏱ Timers"], ["today", "📈 Today"]]).map(function (o) {
