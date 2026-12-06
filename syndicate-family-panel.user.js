@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Family Panel
 // @namespace    syndicate-tools-member
-// @version      2.68.1
+// @version      2.68.2
 // @description  Your own panel beside Mafia Reborn: best missions, gang war, timers, what you gained today, your activity points and your damage.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -21,7 +21,7 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.68.1";
+  var VERSION = "2.68.2";
   var MEMBER = true;
   var KEY = ("syn-member");
   var ID = "syn-activity-panel";
@@ -1308,9 +1308,11 @@ function reporter() {
     if (!document.body.contains(icmpEl)) { document.body.appendChild(icmpEl); }
     icmpEl.className = h[0]; icmpEl.innerHTML = h[1];
     // Under the item (the game's own card opens above it); to the right if there's no room below.
+    // Kept left of the panel when it's docked on the right, so it isn't hidden under it.
+    var pe = document.getElementById(ID), pr = pe && pe.getBoundingClientRect(), lim = pr && pr.width && pr.left > innerWidth / 2 ? pr.left : innerWidth;
     var r = icmpAnchor.getBoundingClientRect(), w = icmpEl.offsetWidth, hh = icmpEl.offsetHeight, x = r.left + r.width / 2 - w / 2, y = r.bottom + 6;
-    if (y + hh > innerHeight - 4) { x = r.right + 6; y = r.top + r.height / 2 - hh / 2; if (x + w > innerWidth - 4) { x = r.left - w - 6; } }
-    icmpEl.style.left = Math.max(4, Math.min(innerWidth - w - 4, x)) + "px"; icmpEl.style.top = Math.max(4, Math.min(innerHeight - hh - 4, y)) + "px";
+    if (y + hh > innerHeight - 4) { x = r.right + 6; y = r.top + r.height / 2 - hh / 2; if (x + w > lim - 4) { x = r.left - w - 6; } }
+    icmpEl.style.left = Math.max(4, Math.min(lim - w - 4, x)) + "px"; icmpEl.style.top = Math.max(4, Math.min(innerHeight - hh - 4, y)) + "px";
   }
   function icmpHide() { icmpItem = null; icmpAnchor = null; if (icmpEl) { icmpEl.remove(); } }
   (function () {

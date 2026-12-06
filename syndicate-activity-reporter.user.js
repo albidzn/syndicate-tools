@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.68.1
+// @version      2.68.2
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.68.1";
+  var VERSION = "2.68.2";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.68.2": [
+      "Shop compare: the box no longer slides under the panel when the panel is docked on the right."
+    ],
     "2.68.1": [
       "Shop compare is now in the member panel too, with a note to the family."
     ],
@@ -4025,6 +4028,7 @@ function reporter() {
   // only versions that changed the member panel have a note here. img: a picture in the repo's notes folder.
   // s.panelNote = the newest note posted from this PC. The first time, only the newest note goes out; after that, every newer one.
   var MEMBER_NOTES = {
+    "2.68.2": { text: "• 🛒 **Shop compare** fix: with the panel docked on the right, the box under an item could slide under the panel and get cut off. It now stays next to the shop.", img: "notes/2.68.2.png" },
     "2.68.1": { text: "• 🛒 **Shop compare**: hover an item in a shop and a small box under it tells you if it's **better or worse** for you than what you wear in that slot, and by how much (for example **+1.3% stronger**). It counts everything the item changes, worked out with the game's own fight rules.", img: "notes/2.68.1.png" },
     "2.67.4": { text: "• 🚓 **Police bonus card** fix: the picture on the card came out squashed. It now shows a clear icon for each bonus: 💵 cash, 🧠 XP, 🏆 honor.", img: "notes/2.67.4.png" },
     "2.67.2": { text: "• 🚓 **Police bonus card**: when a won police or SWAT fight gives you the game's bonus (like **+25% mission cash** for an hour), a small gold card shows it with a **live countdown** on every game page. Drag it where you like, × hides it until that bonus ends. The matching column on the Missions tab gets a +25% tag too.", img: "notes/2.67.2.png" },
@@ -4717,9 +4721,11 @@ function reporter() {
     if (!document.body.contains(icmpEl)) { document.body.appendChild(icmpEl); }
     icmpEl.className = h[0]; icmpEl.innerHTML = h[1];
     // Under the item (the game's own card opens above it); to the right if there's no room below.
+    // Kept left of the panel when it's docked on the right, so it isn't hidden under it.
+    var pe = document.getElementById(ID), pr = pe && pe.getBoundingClientRect(), lim = pr && pr.width && pr.left > innerWidth / 2 ? pr.left : innerWidth;
     var r = icmpAnchor.getBoundingClientRect(), w = icmpEl.offsetWidth, hh = icmpEl.offsetHeight, x = r.left + r.width / 2 - w / 2, y = r.bottom + 6;
-    if (y + hh > innerHeight - 4) { x = r.right + 6; y = r.top + r.height / 2 - hh / 2; if (x + w > innerWidth - 4) { x = r.left - w - 6; } }
-    icmpEl.style.left = Math.max(4, Math.min(innerWidth - w - 4, x)) + "px"; icmpEl.style.top = Math.max(4, Math.min(innerHeight - hh - 4, y)) + "px";
+    if (y + hh > innerHeight - 4) { x = r.right + 6; y = r.top + r.height / 2 - hh / 2; if (x + w > lim - 4) { x = r.left - w - 6; } }
+    icmpEl.style.left = Math.max(4, Math.min(lim - w - 4, x)) + "px"; icmpEl.style.top = Math.max(4, Math.min(innerHeight - hh - 4, y)) + "px";
   }
   function icmpHide() { icmpItem = null; icmpAnchor = null; if (icmpEl) { icmpEl.remove(); } }
   (function () {
