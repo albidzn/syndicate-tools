@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.65.3
+// @version      2.66.0
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.65.3";
+  var VERSION = "2.66.0";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.66.0": [
+      "Police odds sheet: the panel now also sends what each police and SWAT fight gave (XP, cash or honor boost, and how big), so the sheet can show the odds for each. Leader panel only for now; the sheet script needs the update too."
+    ],
     "2.65.3": [
       "The account chip at the top shows your family rank (Godfather, Counselor, Capo, Soldier) in the leader panel too, like the member panel already does."
     ],
@@ -4715,22 +4718,32 @@ function reporter() {
       r[0]++; if (x.e === "police") { r[1]++; } if (x.e === "swat") { r[2]++; }
     });
     var xp = (pd.fights || []).filter(function (f) { return f.won && f.fx === "mission_xp" && f.v > 0; }).length;
-    return { k: k, xp: xp };
+    // What the police and SWAT fights themselves gave: per type [fought, won, XP boosts, cash boosts, honor boosts,
+    // then the boosts' % added up for XP, cash and honor] (a boost is a won fight with a plus effect of that kind).
+    var fx = { police: [0, 0, 0, 0, 0, 0, 0, 0], swat: [0, 0, 0, 0, 0, 0, 0, 0] };
+    (pd.fights || []).forEach(function (f) {
+      var r = fx[f.t === "swat" ? "swat" : f.t === "police" ? "police" : ""];
+      if (!r) { return; }
+      r[0]++; if (f.won) { r[1]++; }
+      var i = /xp/i.test(f.fx) ? 0 : /cash/i.test(f.fx) ? 1 : /honou?r/i.test(f.fx) ? 2 : -1;
+      if (f.won && i >= 0 && f.v > 0) { r[2 + i]++; r[5 + i] += Math.round(f.v); }
+    });
+    return { k: k, xp: xp, fx: fx };
   }
   function policeShareSet(s, f) { var x = load(); x.policeShare = x.policeShare || {}; f(x.policeShare); save(x); }
   function policeShareTick() {
     if (policeBusy || !ACCT || !window.fetch) { return; }
     var s = load(), sh = s.policeShare || {}, pd = s.police, now = Date.now(), acct = ACCT;
-    if (!sh.off && pd && pd.checks && pd.checks.length && now - (sh.sentAt || 0) > POLICE_SEND_EVERY && now > (sh.tryAt || 0) && window.crypto && crypto.subtle) {
+    if (!sh.off && pd && pd.checks && pd.checks.length && (now - (sh.sentAt || 0) > POLICE_SEND_EVERY || !MEMBER && !sh.fxSent) && now > (sh.tryAt || 0) && window.crypto && crypto.subtle) {
       policeBusy = true;
       policeShareSet(s, function (x) { x.tryAt = now + POLICE_RETRY; });
       var c = policeCounts(pd);
       crypto.subtle.digest("SHA-256", new TextEncoder().encode("syn-police:" + acct)).then(function (h) {
         var a = Array.prototype.map.call(new Uint8Array(h).slice(0, 8), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
         // text/plain keeps it a simple request (no preflight), which the sheet's web app accepts.
-        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify({ a: a, since: pd.since || now, k: c.k, xp: c.xp }) });
+        return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify(MEMBER ? { a: a, since: pd.since || now, k: c.k, xp: c.xp } : { a: a, since: pd.since || now, k: c.k, xp: c.xp, fx: c.fx }) });
       }).then(function (r) { return r.json(); }).then(function (r) {
-        if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0; }); }
+        if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0; if (!MEMBER) { x.fxSent = 1; } }); }
       }).catch(function () {}).then(function () { policeBusy = false; });
       return;
     }
@@ -7742,7 +7755,8 @@ function reporter() {
       + row("alert", "🚨 Red Alert", "In the last 15 minutes before a battle the panel pulses red, with a countdown and one alarm.", test("alert", "Test"))
       + row("warfx", "🏆 Victory and defeat screens", "A cinematic with the MVP, the first time you look after a war has ended.", test("win", "Win") + test("lose", "Loss"))
       + row("fireworks", "🎆 Level-up fireworks", "When you, or the family, go up a level.", test("fireworks", "Test"))
-      + row("ticker", "📰 News ticker", "Breaking news from the real numbers along the bottom of the panel. Hover to pause it.");
+      + row("ticker", "📰 News ticker", "Breaking news from the real numbers along the bottom of the panel. Hover to pause it.")
+;
     return h + "</div>";
   }
   function fxTest(k) {
