@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.67.5
+// @version      2.67.6
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.5";
+  var VERSION = "2.67.6";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.67.6": [
+      "Police sheet: sends your police and SWAT rewards once more right away. The first send reached the old sheet script, which dropped them. Leader panel only."
+    ],
     "2.67.5": [
       "Member panel notes are sent to Discord at once. Before, they waited a minute to be bundled, and reloading the game in that minute lost them (2.67.2 and 2.67.4 got lost that way; they're posted again now)."
     ],
@@ -4844,7 +4847,7 @@ function reporter() {
   function policeShareTick() {
     if (policeBusy || !ACCT || !window.fetch) { return; }
     var s = load(), sh = s.policeShare || {}, pd = s.police, now = Date.now(), acct = ACCT;
-    if (!sh.off && pd && pd.checks && pd.checks.length && (now - (sh.sentAt || 0) > POLICE_SEND_EVERY || !MEMBER && !sh.fxSent) && now > (sh.tryAt || 0) && window.crypto && crypto.subtle) {
+    if (!sh.off && pd && pd.checks && pd.checks.length && (now - (sh.sentAt || 0) > POLICE_SEND_EVERY || !MEMBER && !sh.fxSent2) && (now > (sh.tryAt || 0) || !MEMBER && !sh.fxSent2) && window.crypto && crypto.subtle) {
       policeBusy = true;
       policeShareSet(s, function (x) { x.tryAt = now + POLICE_RETRY; });
       var c = policeCounts(pd);
@@ -4853,7 +4856,7 @@ function reporter() {
         // text/plain keeps it a simple request (no preflight), which the sheet's web app accepts.
         return fetch(POLICE_BUCKET, { method: "POST", body: JSON.stringify(MEMBER ? { a: a, since: pd.since || now, k: c.k, xp: c.xp } : { a: a, since: pd.since || now, k: c.k, xp: c.xp, fx: c.fx }) });
       }).then(function (r) { return r.json(); }).then(function (r) {
-        if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0; if (!MEMBER) { x.fxSent = 1; } }); }
+        if (r && r.ok && ACCT === acct) { policeShareSet(null, function (x) { x.sentAt = Date.now(); x.famAt = 0; if (!MEMBER) { x.fxSent2 = 1; } }); }
       }).catch(function () {}).then(function () { policeBusy = false; });
       return;
     }
