@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.67.4
+// @version      2.67.5
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.4";
+  var VERSION = "2.67.5";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.67.5": [
+      "Member panel notes are sent to Discord at once. Before, they waited a minute to be bundled, and reloading the game in that minute lost them (2.67.2 and 2.67.4 got lost that way; they're posted again now)."
+    ],
     "2.67.4": [
       "Police bonus card icons: 💵 cash, 🧠 XP, 🏆 honor. With a member note."
     ],
@@ -1815,9 +1818,9 @@ function reporter() {
   // and `undo` to put the "already posted" marks back when Discord refuses.
   var busy = {}, fails = {}, retryOf = {};
   function canPost(name) { return !busy[name] && Date.now() >= (retryOf[name] || 0); }
-  function postFor(name, url, payload, undo) {
+  function postFor(name, url, payload, undo, now) {
     busy[name] = true;
-    return post(url, payload).then(function () { delete fails[name]; }, function (e) {
+    return post(url, payload, null, now).then(function () { delete fails[name]; }, function (e) {
       if (undo) { undo(); }
       fails[name] = String(e && e.message || e); retryOf[name] = Date.now() + RETRY;
     }).then(function () { busy[name] = false; redraw(); });
@@ -4026,6 +4029,9 @@ function reporter() {
   function announcePanelNotes() {
     var s = load();
     if (!s.panelHook || !last || !canPost("panelnotes")) { return; }
+    // 2.67.2 and 2.67.4 were marked as posted but lost: the post waited in the send queue and a reload dropped it. Post them again, once.
+    if (!s.panelNoteFix && s.panelNote && verCmp(s.panelNote, "2.67.1") > 0) { s.panelNote = "2.67.1"; }
+    if (!s.panelNoteFix) { s.panelNoteFix = 1; save(s); }
     var was = s.panelNote;
     var vers = Object.keys(MEMBER_NOTES).filter(function (v) { return verCmp(v, VERSION) <= 0 && (!was || verCmp(v, was) > 0); }).sort(verCmp);
     if (!was) { vers = vers.slice(-1); }
@@ -4037,7 +4043,7 @@ function reporter() {
         var n = MEMBER_NOTES[v];
         return { title: "🎩 Family Panel v" + v, description: n.text + "\n\n**Update:** Tampermonkey → Dashboard → *Check for updates*, then reload the game.", color: 0xff4b5c, image: n.img ? { url: NOTES_RAW + n.img } : undefined };
       })
-    }, function () { var n = load(); if (was) { n.panelNote = was; } else { delete n.panelNote; } save(n); });
+    }, function () { var n = load(); if (was) { n.panelNote = was; } else { delete n.panelNote; } save(n); }, true); // sent at once: a reload can't drop it from the queue
   }
   function announceVersion() {
     var s = load();
