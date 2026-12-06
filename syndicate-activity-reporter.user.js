@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.67.2
+// @version      2.67.3
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.67.2";
+  var VERSION = "2.67.3";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.67.3": [
+      "Police bonus card: shows its own icon (💰 cash, ⭐ XP, 🏆 honor) instead of the game's bonus picture, which came out squashed in a white box."
+    ],
     "2.67.2": [
       "Police bonus card is on in the member panel too, with a member note."
     ],
@@ -4608,7 +4611,7 @@ function reporter() {
     + "@keyframes synshine{60%,100%{transform:translateX(100%)}}@keyframes synpulse{50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 26px rgba(255,70,50,.9)}}#syn-bcard.end{animation:synpulse 1.2s ease-in-out infinite}"
     + "#syn-bcard .bh{display:flex;align-items:center;gap:6px;cursor:move;font:800 10px/1.6 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75}#syn-bcard .bh span{flex:1}"
     + "#syn-bcard .bh button{all:unset;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;opacity:.8}#syn-bcard .bh button:hover{opacity:1}"
-    + "#syn-bcard .bb{display:flex;align-items:center;gap:9px;cursor:move}#syn-bcard .bb img{width:38px;height:38px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}#syn-bcard .bb .bi{font-size:30px;flex:none}"
+    + "#syn-bcard .bb{display:flex;align-items:center;gap:9px;cursor:move}#syn-bcard .bb img{width:38px;height:38px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}#syn-bcard .bb .bi{font-size:30px;line-height:1;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}"
     + "#syn-bcard .bt{flex:1;min-width:0}#syn-bcard .bt b{display:block;white-space:nowrap;font:normal 22px/1.05 Impact,'Arial Narrow',sans-serif;letter-spacing:.02em}#syn-bcard .bt small{display:block;white-space:nowrap;font-size:11px;font-weight:600;opacity:.75}"
     + "#syn-bcard .bl{flex:none;font:800 21px/1 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}"
     + "#syn-bcard .bbar{position:absolute;left:0;bottom:0;height:4px;background:#7a3d00;opacity:.55;transition:width 1s linear}"
@@ -4638,8 +4641,7 @@ function reporter() {
       bcardKey = key;
       bcardEl.title = b.v + "% more " + n[0] + " until " + clock(b.until);
       bcardEl.innerHTML = "<div class='bh'><span>🚓 Police bonus</span><button type='button' data-bclose title='Hide until this bonus ends'>×</button></div>"
-        + "<div class='bb'><img src='/assets/img/police/bonus.svg' alt=''><span class='bt'><b>+" + b.v + "% " + n[2] + "</b><small>" + n[3] + " · ends " + clock(b.until) + "</small></span><span class='bl'></span></div><i class='bbar'></i>";
-      var im = bcardEl.querySelector("img"); im.onerror = function () { var sp = document.createElement("span"); sp.className = "bi"; sp.textContent = n[1]; im.replaceWith(sp); };
+        + "<div class='bb'><span class='bi'>" + n[1] + "</span><span class='bt'><b>+" + b.v + "% " + n[2] + "</b><small>" + n[3] + " · ends " + clock(b.until) + "</small></span><span class='bl'></span></div><i class='bbar'></i>";
     }
     bcardEl.querySelector(".bl").textContent = boostLeft(b);
     bcardEl.querySelector(".bbar").style.width = Math.min(100, left / (b.total || left) * 100).toFixed(1) + "%";
