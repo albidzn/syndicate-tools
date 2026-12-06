@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Syndicate Activity Reporter
 // @namespace    syndicate-tools
-// @version      2.69.2
+// @version      2.70.0
 // @description  Leader panel on the Family tab, daily and weekly activity reports, a live leaderboard and war alerts in Discord.
 // @match        https://mafiareborn.com/*
 // @grant        none
@@ -23,9 +23,12 @@ function reporter() {
   "use strict";
   if (window.__synActivity) { return; }
   window.__synActivity = true;
-  var VERSION = "2.69.2";
+  var VERSION = "2.70.0";
   // What's new, posted to the leadership chat the first time a new version runs (see announceVersion). Add an entry with every release.
   var CHANGES = {
+    "2.70.0": [
+      "Player card: a small 🔄 next to the × works out the win chance again, with their and your gear loaded fresh (leader panel only, to test first)."
+    ],
     "2.69.2": [
       "Duel timer bar is now in the member panel too, with a note to the family."
     ],
@@ -6102,7 +6105,7 @@ function reporter() {
     + "#syn-pcard.hk{--bg:linear-gradient(180deg,#121637,#0b0e24);--fg:#e8eaff;--muted:#9097c6;--line:#1d2348;--accent:#4db2ff}"
     + "#syn-pcard *{box-sizing:border-box}#syn-pcard .ph{display:flex;align-items:center;gap:6px;cursor:move;user-select:none;font-weight:700;margin-bottom:4px}"
     + "#syn-pcard .ph span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#syn-pcard .ph button{all:unset;cursor:pointer;color:var(--muted);font-size:16px;padding:0 4px}"
-    + "#syn-pcard .ph button:hover{color:var(--fg)}#syn-pcard .pg{display:grid;grid-template-columns:1fr 1fr;gap:5px}"
+    + "#syn-pcard .ph button:hover{color:var(--fg)}#syn-pcard .ph button.pa{font-size:12px;padding:0 2px}#syn-pcard .pg{display:grid;grid-template-columns:1fr 1fr;gap:5px}"
     + "#syn-pcard .pc{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:12px;line-height:1.35;min-width:0}"
     + "#syn-pcard .pc>i{display:block;font-style:normal;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}#syn-pcard .pc b.big{font-size:22px;line-height:1.1}"
     + "#syn-pcard .hi{color:#93d36d}#syn-pcard .md{color:#e8c46a}#syn-pcard .lo{color:#ff8a8a}#syn-pcard .mu{color:var(--muted);font-size:11.5px}"
@@ -6153,7 +6156,8 @@ function reporter() {
   function pcardBody(id, me, d) {
     var s = load(), scan = s.duelScan, row = scan && scan.rows.filter(function (r) { return String(r.id) === id; })[0], foe = d.foe || {};
     var name = foe.login || foe.name || row && row.name || "this player", ours = last && members(last.fam).some(function (m) { return String(m.id) === id; });
-    var h = "<div class='ph' data-pdrag><span>⚔️ You vs " + specIcon(foe.spec || row && row.spec) + esc(name) + (ours ? " <span title='In our family'>🎩</span>" : "") + "</span><button type='button' data-pclose title='Close for this player'>×</button></div>";
+    var h = "<div class='ph' data-pdrag><span>⚔️ You vs " + specIcon(foe.spec || row && row.spec) + esc(name) + (ours ? " <span title='In our family'>🎩</span>" : "") + "</span>"
+      + (!MEMBER && !d.busy ? "<button type='button' class='pa' data-pagain title='Check again: loads them and your gear fresh'>🔄</button>" : "") + "<button type='button' data-pclose title='Close for this player'>×</button></div>";
     if (d.busy) { return h + "<div class='mu'>Working out your win chance…</div>"; }
     if (d.error) { return h + "<div class='mu'>Couldn't work it out: " + esc(d.error) + ".</div>"; }
     var cls = d.win >= 70 ? "hi" : d.win >= 50 ? "md" : "lo", n = function (v) { return v.toLocaleString("en-US"); }, cell = function (label, body, tip) { return "<div class='pc'" + (tip ? " title='" + esc(tip) + "'" : "") + "><i>" + label + "</i>" + body + "</div>"; };
@@ -6255,6 +6259,8 @@ function reporter() {
       pcardEl = document.createElement("div"); pcardEl.id = "syn-pcard";
       pcardEl.addEventListener("click", function (e) {
         if (e.target.closest("[data-pclose]")) { pcardShut = pcardLastId; pcardShow(""); }
+        // Check again (leader panel first, since 2.70.0): forget this player's result and work it out fresh.
+        if (!MEMBER && e.target.closest("[data-pagain]") && pcardData[pcardLastId] && !pcardData[pcardLastId].busy) { delete pcardData[pcardLastId]; pcardTick(location.pathname.replace(/\/+$/, "")); }
         if ((!MEMBER || warTabOk()) && e.target.closest("[data-fgear]") && pcardLastId.charAt(0) === "f") { runGear("fam", pcardLastId.slice(1)); }
       });
       pcardEl.addEventListener("mousedown", function (e) {
